@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <link href="https://fonts.googleapis.com/css2?family={{ font_gf }}&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --color-accent: {{ colors.accent }};
+      --color-bg: {{ colors.bg }};
+      --color-bar: {{ colors.bar }};
+      --fs: {{ font_scale }};
+      --fs-h: {{ fs_h }};
+      --fs-b: {{ fs_b }};
+      --fs-s: {{ fs_s }};
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { width: 1080px; height: 1350px; overflow: hidden; }
+    .card {
+      width: 1080px; height: 1350px;
+      background: var(--color-bg);
+      font-family: {{ font_css }};
+      position: relative;
+      display: flex; flex-direction: column;
+      padding: 90px 80px 160px;
+    }
+    .tag {
+      display: inline-block; align-self: flex-start;
+      border: 1.5px solid #C4B99A; border-radius: 30px;
+      padding: 10px 30px; font-size: calc(36px * var(--fs) * var(--fs-s)); font-weight: 500;
+      color: #8A7E6E; margin-bottom: 55px; letter-spacing: -0.3px;
+    }
+    .title {
+      font-size: calc(120px * var(--fs) * var(--fs-h)); font-weight: 900;
+      line-height: 1.15; color: #1A1A1A; letter-spacing: -2px;
+    }
+    .accent { color: var(--color-accent); }
+    .spacer { flex: 1; }
+    .subtitle {
+      font-size: calc(46px * var(--fs) * var(--fs-b)); font-weight: 400;
+      color: #999; line-height: 1.6; letter-spacing: -0.5px;
+      padding-top: 40px; white-space: pre-line;
+    }
+    .dots {
+      position: absolute; bottom: 150px;
+      left: 50%; transform: translateX(-50%);
+      display: flex; gap: 12px;
+    }
+    .dot {
+      width: 14px; height: 14px; border-radius: 50%;
+      background: rgba(0,0,0,0.15);
+    }
+    .dot.active {
+      background: var(--color-accent); width: 40px; border-radius: 7px;
+    }
+    .bottom-bar {
+      position: absolute; bottom: 0; left: 0; right: 0;
+      height: 128px; background: var(--color-bar);
+      display: flex; align-items: center;
+      justify-content: space-between; padding: 0 80px;
+    }
+    .teaser { color: #fff; font-size: calc(42px * var(--fs) * var(--fs-s)); font-weight: 700; letter-spacing: -0.5px; }
+    .account { color: rgba(255,255,255,0.45); font-size: calc(34px * var(--fs) * var(--fs-s)); }
+  </style>
+</head>
+<body>
+  <div class="card">
+    {% if card.tag %}<span class="tag">{{ card.tag }}</span>{% endif %}
+    <div class="title">{{ title_html | safe }}</div>
+    <div class="spacer"></div>
+    {% if card.subtitle %}<div class="subtitle">{{ card.subtitle }}</div>{% endif %}
+    <div class="dots">
+      {% for i in range(total) %}
+      <div class="dot {% if loop.index == card.index %}active{% endif %}"></div>
+      {% endfor %}
+    </div>
+    <div class="bottom-bar">
+      <span class="teaser">{{ card.teaser }}</span>
+      <span class="account">{{ account }}</span>
+    </div>
+  </div>
+</body>
+</html>

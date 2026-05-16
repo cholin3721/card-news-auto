@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <link href="https://fonts.googleapis.com/css2?family={{ font_gf }}&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --color-accent: {{ colors.accent }};
+      --color-bg: {{ colors.bg }};
+      --color-bar: {{ colors.bar }};
+      --fs: {{ font_scale }};
+      --fs-h: {{ fs_h }};
+      --fs-b: {{ fs_b }};
+      --fs-s: {{ fs_s }};
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { width: 1080px; height: 1350px; overflow: hidden; }
+    .card {
+      width: 1080px; height: 1350px;
+      background: linear-gradient(160deg, var(--color-bg) 0%, var(--color-bar) 100%);
+      font-family: {{ font_css }};
+      position: relative;
+    }
+    .card::before {
+      content: '';
+      position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+      background-image: radial-gradient(circle, rgba(255,255,255,0.04) 1px, transparent 1px);
+      background-size: 44px 44px;
+    }
+    .tag {
+      position: absolute; top: 64px; left: 64px;
+      display: flex; align-items: center; gap: 14px;
+    }
+    .tag-bar { width: 6px; height: 44px; background: var(--color-accent); border-radius: 3px; }
+    .tag-text { font-size: calc(34px * var(--fs) * var(--fs-s)); font-weight: 700; color: var(--color-accent); letter-spacing: 2px; }
+    .title-area {
+      position: absolute; bottom: 100px; left: 64px; right: 64px;
+    }
+    .title {
+      font-size: calc(125px * var(--fs) * var(--fs-h)); font-weight: 900; line-height: 1.1;
+      color: #fff; letter-spacing: -3px;
+    }
+    .accent { color: var(--color-accent); }
+    .subtitle {
+      font-size: calc(42px * var(--fs) * var(--fs-b)); color: rgba(255,255,255,0.55);
+      line-height: 1.5; margin-top: 18px; letter-spacing: -0.3px; white-space: pre-line;
+    }
+    .branding {
+      position: absolute; bottom: 40px; left: 50%; transform: translateX(-50%);
+      color: rgba(255,255,255,0.35); font-size: calc(29px * var(--fs) * var(--fs-s)); font-weight: 700; letter-spacing: 1px;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="tag">
+      <div class="tag-bar"></div>
+      <span class="tag-text">{{ card.tag or "AI NEWS" }}</span>
+    </div>
+    <div class="title-area">
+      <div class="title">{{ title_html | safe }}</div>
+      {% if card.subtitle %}
+      <div class="subtitle">{{ card.subtitle }}</div>
+      {% endif %}
+    </div>
+    <div class="branding">{{ account }}</div>
+  </div>
+</body>
+</html>

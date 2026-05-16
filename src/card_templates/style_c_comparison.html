@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <link href="https://fonts.googleapis.com/css2?family={{ font_gf }}&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --color-accent: {{ colors.accent }};
+      --color-bg: {{ colors.bg }};
+      --color-bar: {{ colors.bar }};
+      --fs: {{ font_scale }};
+      --fs-h: {{ fs_h }};
+      --fs-b: {{ fs_b }};
+      --fs-s: {{ fs_s }};
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { width: 1080px; height: 1350px; overflow: hidden; }
+    .card {
+      width: 1080px; height: 1350px;
+      background: var(--color-bg);
+      font-family: {{ font_css }};
+      position: relative;
+      display: flex; flex-direction: column;
+    }
+    .header-bar {
+      background: var(--color-bar); padding: 36px 80px;
+      display: flex; align-items: center;
+    }
+    .header-title { color: #fff; font-size: calc(44px * var(--fs) * var(--fs-h)); font-weight: 700; letter-spacing: -0.5px; }
+    .content {
+      padding: 60px 80px; flex: 1;
+      display: flex; flex-direction: column; gap: 30px;
+    }
+    .card-title {
+      font-size: calc(78px * var(--fs) * var(--fs-h)); font-weight: 900; line-height: 1.2;
+      color: #1A1A1A; letter-spacing: -2px;
+    }
+    .accent { color: var(--color-accent); }
+    .error-box {
+      background: #FFF4F4; border: 1.5px solid #FCCFCF;
+      border-radius: 18px; padding: 32px 44px;
+    }
+    .box-label { font-family: 'Inter', sans-serif; font-size: calc(32px * var(--fs) * var(--fs-s)); font-weight: 700; color: #E05540; margin-bottom: 16px; }
+    .error-item {
+      display: flex; align-items: flex-start; gap: 12px;
+      padding: 10px 0; border-bottom: 1px solid rgba(229,85,64,0.1);
+      font-size: calc(36px * var(--fs) * var(--fs-b)); color: #3A3A3A; line-height: 1.5; white-space: pre-line;
+    }
+    .error-item:last-child { border-bottom: none; }
+    .x-mark { color: #E05540; font-weight: 900; flex-shrink: 0; }
+    .solution-box {
+      background: #F4F7FF; border-radius: 18px; padding: 32px 44px; flex: 1;
+    }
+    .solution-label { font-family: 'Inter', sans-serif; font-size: calc(32px * var(--fs) * var(--fs-s)); font-weight: 700; color: var(--color-accent); margin-bottom: 14px; }
+    .solution-highlight { font-size: calc(44px * var(--fs) * var(--fs-b)); font-weight: 700; color: var(--color-accent); line-height: 1.4; margin-bottom: 12px; white-space: pre-line; }
+    .solution-body { font-size: calc(36px * var(--fs) * var(--fs-b)); color: #555; line-height: 1.6; white-space: pre-line; }
+    .footer {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 28px 80px; border-top: 1px solid #eee;
+    }
+    .credit { font-family: 'Inter', sans-serif; font-size: calc(29px * var(--fs) * var(--fs-s)); color: #bbb; }
+    .brand { font-family: 'Inter', sans-serif; font-size: calc(34px * var(--fs) * var(--fs-s)); font-weight: 700; color: #1A1A1A; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="header-bar">
+      <div class="header-title">{{ card.header_title or card.title }}</div>
+    </div>
+    <div class="content">
+      <div class="card-title">{{ title_html | safe }}</div>
+      <div class="error-box">
+        <div class="box-label">{{ card.error_label or "흔한 오해들" }}</div>
+        {% for err in (card.errors or []) %}
+        <div class="error-item">
+          <span class="x-mark">✕</span>
+          <span>"{{ err }}"</span>
+        </div>
+        {% endfor %}
+      </div>
+      <div class="solution-box">
+        <div class="solution-label">{{ card.solution_label or "실제" }}</div>
+        <div class="solution-highlight">{{ card.solution_highlight }}</div>
+        <div class="solution-body">{{ card.solution_body }}</div>
+      </div>
+    </div>
+    <div class="footer">
+      <span class="credit">IMAGE CREDIT | {{ card.credit or "AI Supporters" }}</span>
+      <span class="brand">{{ card.brand or account }}</span>
+    </div>
+  </div>
+</body>
+</html>

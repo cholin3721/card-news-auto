@@ -1,0 +1,720 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>카드뉴스 편집기</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+      background: #F0F2F6; min-height: 100vh;
+    }
+
+    /* ── Topbar ── */
+    .topbar {
+      background: #1A1A1A; padding: 0 24px;
+      display: flex; align-items: center; justify-content: space-between;
+      height: 60px; position: sticky; top: 0; z-index: 200;
+    }
+    .topbar h1 { color: #fff; font-size: 17px; font-weight: 700; }
+    .topbar-actions { display: flex; gap: 8px; align-items: center; }
+
+    .btn {
+      padding: 8px 16px; border: none; border-radius: 7px;
+      cursor: pointer; font-size: 13px; font-weight: 600; font-family: inherit;
+      text-decoration: none; display: inline-flex; align-items: center; gap: 5px;
+    }
+    .btn-primary { background: #C4622D; color: #fff; }
+    .btn-primary:hover { background: #B05225; }
+    .btn-white { background: #fff; color: #1A1A1A; }
+    .btn-white:hover { background: #f0f0f0; }
+    .btn-ghost { background: transparent; color: rgba(255,255,255,0.7); border: 1px solid rgba(255,255,255,0.2); }
+    .btn-ghost:hover { background: rgba(255,255,255,0.08); }
+    .btn-danger { background: #fff0ee; color: #d94f35; border: 1px solid #f5c4bc; font-size: 12px; padding: 5px 10px; }
+    .btn-danger:hover { background: #ffe0dc; }
+    .btn:disabled { opacity: 0.35; cursor: not-allowed; }
+
+    /* ── Layout ── */
+    .layout {
+      display: flex;
+      min-height: calc(100vh - 60px);
+    }
+    .sidebar {
+      width: 272px; flex-shrink: 0;
+      background: #fff; border-right: 1px solid #e8e8e8;
+      padding: 18px 16px;
+      display: flex; flex-direction: column; gap: 18px;
+      position: sticky; top: 60px; height: calc(100vh - 60px); overflow-y: auto;
+    }
+    .main-area {
+      flex: 1; padding: 20px 24px;
+      display: flex; flex-direction: column; gap: 14px;
+    }
+
+    /* ── Sidebar sections ── */
+    .section-title {
+      font-size: 10px; font-weight: 700; color: #bbb;
+      text-transform: uppercase; letter-spacing: 1px; margin-bottom: 10px;
+    }
+    .form-group { margin-bottom: 10px; }
+    .form-group label { display: block; font-size: 12px; font-weight: 600; color: #555; margin-bottom: 4px; }
+    .form-group input, .form-group select {
+      width: 100%; border: 1.5px solid #e8e8e8; border-radius: 7px;
+      padding: 8px 10px; font-size: 13px; font-family: inherit;
+    }
+    .form-group input:focus, .form-group select:focus { outline: none; border-color: #C4622D; }
+
+    .color-row {
+      display: flex; align-items: center; gap: 7px; margin-bottom: 8px;
+    }
+    .color-row label { font-size: 12px; font-weight: 600; color: #555; flex: 1; min-width: 0; }
+    .color-row input[type=color] {
+      width: 34px; height: 28px; border: 1.5px solid #e8e8e8; border-radius: 5px;
+      padding: 2px 3px; cursor: pointer; background: none; flex-shrink: 0;
+    }
+    .color-hex {
+      width: 70px; flex-shrink: 0; border: 1.5px solid #e8e8e8; border-radius: 6px;
+      padding: 4px 6px; font-size: 12px; font-family: monospace; letter-spacing: 0.5px;
+    }
+    .color-hex:focus { outline: none; border-color: #C4622D; }
+
+    .add-btns { display: flex; flex-direction: column; gap: 6px; }
+    .add-btns .btn-white { justify-content: center; border: 1.5px dashed #ddd; }
+    .add-btns .btn-white:hover { border-color: #C4622D; color: #C4622D; background: #fff8f6; }
+
+    .done-banner {
+      background: #E8F5E9; border: 1px solid #C8E6C9; border-radius: 10px;
+      padding: 10px 12px; display: flex; align-items: center;
+      justify-content: space-between; gap: 8px;
+    }
+    .done-banner span { color: #2E7D32; font-weight: 600; font-size: 12px; }
+
+    .usage { font-size: 12px; color: #aaa; line-height: 1.9; }
+    .usage strong { color: #888; }
+
+    /* ── Card panel ── */
+    .cards-list { display: flex; flex-direction: column; gap: 14px; }
+    .card-panel {
+      background: #fff; border-radius: 14px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.07);
+      overflow: hidden;
+    }
+    .card-panel-header {
+      display: flex; align-items: center; gap: 8px;
+      padding: 10px 14px; background: #fafafa; border-bottom: 1px solid #f0f0f0;
+      min-height: 44px;
+    }
+    .drag-handle {
+      cursor: grab; color: #ccc; font-size: 18px; line-height: 1;
+      padding: 2px 4px; user-select: none; flex-shrink: 0;
+    }
+    .drag-handle:active { cursor: grabbing; color: #999; }
+    .card-num { font-size: 12px; font-weight: 700; color: #777; white-space: nowrap; }
+    .type-badge {
+      border-radius: 20px; padding: 3px 9px; font-size: 10px; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.5px;
+      background: #f0f0f0; color: #888;
+    }
+    .type-badge.cover { background: #1A1A1A; color: #fff; }
+    .type-badge.tip { background: #E8F4FF; color: #1a6fbf; }
+    .type-badge.comparison { background: #FFF0E8; color: #b0520a; }
+    .type-badge.cta { background: #F0F8FF; color: #2166BF; }
+    .header-spacer { flex: 1; }
+
+    .card-panel-body { display: flex; }
+
+    /* ── Preview iframe ── */
+    .preview-col {
+      width: 256px; flex-shrink: 0;
+      padding: 14px 12px; border-right: 1px solid #f0f0f0;
+      display: flex; flex-direction: column; align-items: center; gap: 7px;
+    }
+    .preview-wrap {
+      width: 230px; height: 288px;
+      overflow: hidden; border-radius: 8px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+      position: relative; background: #ececec;
+      flex-shrink: 0;
+    }
+    .preview-loading {
+      position: absolute; inset: 0;
+      display: flex; align-items: center; justify-content: center;
+      background: #f5f5f5; color: #bbb; font-size: 12px;
+      z-index: 2;
+    }
+    .preview-frame {
+      width: 1080px; height: 1350px;
+      border: none; display: block;
+      transform: scale(0.2130);
+      transform-origin: top left;
+      pointer-events: none;
+    }
+    .preview-refresh-btn {
+      font-size: 11px; color: #bbb; background: none; border: none; cursor: pointer;
+    }
+    .preview-refresh-btn:hover { color: #888; }
+
+    /* ── Edit fields ── */
+    .edit-col {
+      flex: 1; padding: 14px 18px;
+      display: flex; flex-direction: column; gap: 9px; min-width: 0;
+    }
+    .save-status { font-size: 11px; color: #bbb; min-height: 14px; }
+    .save-status.saving { color: #C4622D; }
+    .save-status.saved { color: #4CAF50; }
+
+    .field-group { display: flex; flex-direction: column; gap: 3px; }
+    .field-group label { font-size: 11px; font-weight: 700; color: #aaa; }
+    .field-group input, .field-group textarea {
+      border: 1.5px solid #e8e8e8; border-radius: 7px;
+      padding: 7px 10px; font-size: 13px; font-family: inherit;
+      transition: border-color 0.15s; resize: vertical;
+    }
+    .field-group input:focus, .field-group textarea:focus {
+      outline: none; border-color: #C4622D;
+    }
+    .field-hint { font-size: 10px; color: #ccc; }
+    .fields-row { display: flex; gap: 8px; }
+    .fields-row .field-group { flex: 1; min-width: 0; }
+
+    /* ── Per-card font size sliders ── */
+    .font-size-row {
+      display: flex; gap: 10px; padding: 8px 0 4px;
+      border-top: 1px solid #f4f4f4; margin-top: 4px;
+    }
+    .fs-ctrl { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+    .fs-ctrl label {
+      font-size: 10px; font-weight: 700; color: #bbb;
+      display: flex; justify-content: space-between;
+    }
+    .fs-ctrl label span { color: #C4622D; font-weight: 700; }
+    .fs-ctrl input[type=range] {
+      width: 100%; accent-color: #C4622D; cursor: pointer; height: 4px;
+    }
+
+    /* ── Bottom add row ── */
+    .add-card-row {
+      display: flex; gap: 10px; justify-content: center; padding: 8px 0 4px;
+    }
+    .add-card-row .btn-white {
+      border: 1.5px dashed #ddd; color: #aaa;
+    }
+    .add-card-row .btn-white:hover { border-color: #C4622D; color: #C4622D; background: #fff8f6; }
+
+    .sortable-ghost { opacity: 0.25; }
+    .sortable-chosen { box-shadow: 0 6px 24px rgba(0,0,0,0.14); }
+  </style>
+</head>
+<body>
+
+<div class="topbar">
+  <h1>카드뉴스 편집기</h1>
+  <div class="topbar-actions">
+    <a href="/"><button class="btn btn-ghost">← 새로 만들기</button></a>
+    {% if png_paths %}
+    <a href="/download/{{ sid }}"><button class="btn btn-white">ZIP 다운로드</button></a>
+    {% endif %}
+    <form method="post" action="/render/{{ sid }}" style="display:inline" id="renderForm">
+      <button type="submit" class="btn btn-primary" id="renderBtn">이미지 생성</button>
+    </form>
+  </div>
+</div>
+
+<div class="layout">
+
+  <!-- ── Sidebar ── -->
+  <div class="sidebar">
+
+    <div>
+      <div class="section-title">전체 설정</div>
+      <div class="form-group">
+        <label>스타일</label>
+        <select id="sel-style" onchange="onStyleChange()">
+          <option value="style_b" {% if content.style == 'style_b' %}selected{% endif %}>미니멀 웜톤</option>
+          <option value="style_c" {% if content.style == 'style_c' %}selected{% endif %}>에디토리얼</option>
+          <option value="style_a" {% if content.style == 'style_a' %}selected{% endif %}>다크 오버레이</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>계정명</label>
+        <input id="inp-account" value="{{ content.account }}" onchange="saveGlobal()" />
+      </div>
+    </div>
+
+    <div>
+      <div class="section-title">폰트 설정</div>
+      <div class="form-group">
+        <label>폰트</label>
+        <select id="sel-font" onchange="saveFontSettings()">
+          {% for fname, finfo in fonts.items() %}
+          <option value="{{ fname }}" {% if fname == font_family %}selected{% endif %}>{{ finfo.label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group">
+        <label style="display:flex;justify-content:space-between;align-items:center">
+          <span>글자 크기</span>
+          <span id="font-scale-val" style="font-size:12px;font-weight:700;color:#C4622D">{{ font_scale }}</span>
+        </label>
+        <input type="range" id="inp-font-scale"
+          min="0.7" max="2.0" step="0.1" value="{{ font_scale }}"
+          oninput="document.getElementById('font-scale-val').textContent=this.value; debouncedSaveFontSettings();"
+          style="width:100%;accent-color:#C4622D;cursor:pointer">
+        <div style="display:flex;justify-content:space-between;font-size:10px;color:#ccc;margin-top:2px">
+          <span>0.7×</span><span>1.0×</span><span>2.0×</span>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="section-title">색상 커스터마이징</div>
+      <div class="color-row">
+        <label>강조색</label>
+        <input type="color" id="color-accent" value="{{ current_colors.accent }}"
+          oninput="syncHex('accent')" onchange="saveColors()">
+        <input type="text" class="color-hex" id="hex-accent" value="{{ current_colors.accent }}"
+          oninput="syncPicker('accent')" onblur="saveColors()">
+      </div>
+      <div class="color-row">
+        <label>배경색</label>
+        <input type="color" id="color-bg" value="{{ current_colors.bg }}"
+          oninput="syncHex('bg')" onchange="saveColors()">
+        <input type="text" class="color-hex" id="hex-bg" value="{{ current_colors.bg }}"
+          oninput="syncPicker('bg')" onblur="saveColors()">
+      </div>
+      <div class="color-row">
+        <label>바 색상</label>
+        <input type="color" id="color-bar" value="{{ current_colors.bar }}"
+          oninput="syncHex('bar')" onchange="saveColors()">
+        <input type="text" class="color-hex" id="hex-bar" value="{{ current_colors.bar }}"
+          oninput="syncPicker('bar')" onblur="saveColors()">
+      </div>
+    </div>
+
+    <div>
+      <div class="section-title">카드 추가</div>
+      <div class="add-btns">
+        <button class="btn btn-white" onclick="addCard('tip')">+ Tip 카드</button>
+        <button class="btn btn-white" onclick="addCard('comparison')">+ 비교 카드</button>
+      </div>
+    </div>
+
+    {% if png_paths %}
+    <div class="done-banner">
+      <span>✓ {{ png_paths|length }}장 생성됨</span>
+      <a href="/download/{{ sid }}"><button class="btn btn-primary" style="padding:5px 10px;font-size:12px">다운로드</button></a>
+    </div>
+    {% endif %}
+
+    <div style="margin-top:auto; padding-top:10px; border-top:1px solid #f0f0f0;">
+      <div class="usage">
+        1. 필드 수정 → 자동 저장 + 미리보기<br>
+        2. 드래그 핸들(⠿)로 카드 순서 변경<br>
+        3. 상단 <strong>이미지 생성</strong> 후 다운로드
+      </div>
+    </div>
+
+  </div><!-- /.sidebar -->
+
+  <!-- ── Main ── -->
+  <div class="main-area">
+    <div class="cards-list" id="cards-list">
+
+    {% for card in content.cards %}
+    <div class="card-panel" data-idx="{{ card.index }}">
+      <div class="card-panel-header">
+        <span class="drag-handle" title="드래그하여 순서 변경">⠿</span>
+        <span class="card-num">{{ loop.index }} / {{ content.total }}</span>
+        <span class="type-badge {{ card.type }}">{{ card.type }}</span>
+        <div class="header-spacer"></div>
+        <button class="btn btn-danger"
+          onclick="deleteCard({{ card.index }})"
+          {% if card.type in ('cover', 'cta') %}disabled title="{{ '커버' if card.type == 'cover' else 'CTA' }} 카드는 삭제할 수 없습니다"{% endif %}>
+          ✕ 삭제
+        </button>
+      </div>
+
+      <div class="card-panel-body">
+        <!-- Preview -->
+        <div class="preview-col">
+          <div class="preview-wrap" id="wrap-{{ card.index }}">
+            <div class="preview-loading" id="loading-{{ card.index }}">로딩 중...</div>
+            <iframe id="preview-{{ card.index }}" class="preview-frame"
+              scrolling="no" frameborder="0"></iframe>
+          </div>
+          <button class="preview-refresh-btn" onclick="loadPreview({{ card.index }})">↺ 미리보기 새로고침</button>
+        </div>
+
+        <!-- Edit fields -->
+        <div class="edit-col">
+          <div class="save-status" id="status-{{ card.index }}"></div>
+
+          {% if card.type == 'cover' %}
+          <div class="fields-row">
+            <div class="field-group">
+              <label>태그</label>
+              <input data-field="tag" data-idx="{{ card.index }}"
+                value="{{ card.tag or '' }}" placeholder="예: AI 활용"
+                oninput="onFieldChange({{ card.index }})">
+            </div>
+            <div class="field-group">
+              <label>강조 단어</label>
+              <input data-field="accent" data-idx="{{ card.index }}"
+                value="{{ card.accent or '' }}" placeholder="제목 속 단어"
+                oninput="onFieldChange({{ card.index }})">
+            </div>
+          </div>
+          <div class="field-group">
+            <label>제목</label>
+            <textarea data-field="title" data-idx="{{ card.index }}"
+              rows="3" oninput="onFieldChange({{ card.index }})">{{ card.title or '' }}</textarea>
+            <div class="field-hint">줄바꿈: \n 또는 실제 줄바꿈</div>
+          </div>
+          <div class="field-group">
+            <label>부제목</label>
+            <textarea data-field="subtitle" data-idx="{{ card.index }}"
+              rows="2" oninput="onFieldChange({{ card.index }})">{{ card.subtitle or '' }}</textarea>
+          </div>
+          <div class="field-group">
+            <label>하단 티저</label>
+            <input data-field="teaser" data-idx="{{ card.index }}"
+              value="{{ card.teaser or '' }}" oninput="onFieldChange({{ card.index }})">
+          </div>
+
+          {% elif card.type == 'tip' %}
+          <div class="fields-row">
+            <div class="field-group" style="max-width:80px">
+              <label>번호</label>
+              <input data-field="tip_number" data-idx="{{ card.index }}"
+                value="{{ card.tip_number or '01' }}" oninput="onFieldChange({{ card.index }})">
+            </div>
+            <div class="field-group">
+              <label>제목</label>
+              <textarea data-field="title" data-idx="{{ card.index }}"
+                rows="2" oninput="onFieldChange({{ card.index }})">{{ card.title or '' }}</textarea>
+            </div>
+          </div>
+          <div class="field-group">
+            <label>팁 내용</label>
+            <textarea data-field="tip_content" data-idx="{{ card.index }}"
+              rows="3" oninput="onFieldChange({{ card.index }})">{{ card.tip_content or '' }}</textarea>
+          </div>
+          <div class="field-group">
+            <label>예시 (선택)</label>
+            <textarea data-field="tip_example" data-idx="{{ card.index }}"
+              rows="2" oninput="onFieldChange({{ card.index }})">{{ card.tip_example or '' }}</textarea>
+          </div>
+          <div class="field-group">
+            <label>하단 티저</label>
+            <input data-field="teaser" data-idx="{{ card.index }}"
+              value="{{ card.teaser or '' }}" oninput="onFieldChange({{ card.index }})">
+          </div>
+
+          {% elif card.type == 'comparison' %}
+          <div class="field-group">
+            <label>제목</label>
+            <textarea data-field="title" data-idx="{{ card.index }}"
+              rows="2" oninput="onFieldChange({{ card.index }})">{{ card.title or '' }}</textarea>
+          </div>
+          <div class="fields-row">
+            <div class="field-group">
+              <label>오해 레이블</label>
+              <input data-field="error_label" data-idx="{{ card.index }}"
+                value="{{ card.error_label or '흔한 오해들' }}" oninput="onFieldChange({{ card.index }})">
+            </div>
+            <div class="field-group">
+              <label>해결 레이블</label>
+              <input data-field="solution_label" data-idx="{{ card.index }}"
+                value="{{ card.solution_label or '진짜 원인' }}" oninput="onFieldChange({{ card.index }})">
+            </div>
+          </div>
+          <div class="field-group">
+            <label>오해 목록 (한 줄에 하나)</label>
+            <textarea data-field="errors" data-array="true" data-idx="{{ card.index }}"
+              rows="3" oninput="onFieldChange({{ card.index }})">{{ (card.errors or []) | join('\n') }}</textarea>
+          </div>
+          <div class="field-group">
+            <label>핵심 문장</label>
+            <textarea data-field="solution_highlight" data-idx="{{ card.index }}"
+              rows="2" oninput="onFieldChange({{ card.index }})">{{ card.solution_highlight or '' }}</textarea>
+          </div>
+          <div class="field-group">
+            <label>설명</label>
+            <textarea data-field="solution_body" data-idx="{{ card.index }}"
+              rows="2" oninput="onFieldChange({{ card.index }})">{{ card.solution_body or '' }}</textarea>
+          </div>
+          <div class="field-group">
+            <label>하단 티저</label>
+            <input data-field="teaser" data-idx="{{ card.index }}"
+              value="{{ card.teaser or '' }}" oninput="onFieldChange({{ card.index }})">
+          </div>
+          {% elif card.type == 'cta' %}
+          <div class="field-group">
+            <label>제목 (마지막 CTA 카드)</label>
+            <textarea data-field="title" data-idx="{{ card.index }}"
+              rows="2" oninput="onFieldChange({{ card.index }})">{{ card.title or '' }}</textarea>
+            <div class="field-hint">줄바꿈: \n 또는 실제 줄바꿈</div>
+          </div>
+          <div class="field-group">
+            <label>본문 설명</label>
+            <textarea data-field="cta_body" data-idx="{{ card.index }}"
+              rows="2" oninput="onFieldChange({{ card.index }})">{{ card.cta_body or '' }}</textarea>
+          </div>
+          <div class="field-group">
+            <label>댓글 키워드 (선택 — 비우면 숨김)</label>
+            <input data-field="cta_keyword" data-idx="{{ card.index }}"
+              value="{{ card.cta_keyword or '' }}"
+              placeholder="예: AI팁 → 댓글로 남겨주세요 박스 표시"
+              oninput="onFieldChange({{ card.index }})">
+          </div>
+          {% endif %}
+
+          <!-- 카드별 폰트 크기 슬라이더 -->
+          <div class="font-size-row">
+            {% set fsh = (card.font_sizes or {}).get('h', 1.0) %}
+            {% set fsb = (card.font_sizes or {}).get('b', 1.0) %}
+            {% set fss = (card.font_sizes or {}).get('s', 1.0) %}
+            <div class="fs-ctrl">
+              <label>제목 크기 <span id="fsh-val-{{ card.index }}">{{ fsh }}</span></label>
+              <input type="range" data-fs="h" data-idx="{{ card.index }}"
+                min="0.5" max="2.0" step="0.05" value="{{ fsh }}"
+                oninput="onFsChange(this, {{ card.index }}, 'h')">
+            </div>
+            <div class="fs-ctrl">
+              <label>본문 크기 <span id="fsb-val-{{ card.index }}">{{ fsb }}</span></label>
+              <input type="range" data-fs="b" data-idx="{{ card.index }}"
+                min="0.5" max="2.0" step="0.05" value="{{ fsb }}"
+                oninput="onFsChange(this, {{ card.index }}, 'b')">
+            </div>
+            <div class="fs-ctrl">
+              <label>보조 크기 <span id="fss-val-{{ card.index }}">{{ fss }}</span></label>
+              <input type="range" data-fs="s" data-idx="{{ card.index }}"
+                min="0.5" max="2.0" step="0.05" value="{{ fss }}"
+                oninput="onFsChange(this, {{ card.index }}, 's')">
+            </div>
+          </div>
+
+        </div><!-- /.edit-col -->
+      </div><!-- /.card-panel-body -->
+    </div><!-- /.card-panel -->
+    {% endfor %}
+
+    </div><!-- /#cards-list -->
+
+    <div class="add-card-row">
+      <button class="btn btn-white" onclick="addCard('tip')">+ Tip 카드 추가</button>
+      <button class="btn btn-white" onclick="addCard('comparison')">+ 비교 카드 추가</button>
+    </div>
+  </div><!-- /.main-area -->
+
+</div><!-- /.layout -->
+
+<script>
+const SID = "{{ sid }}";
+const DEFAULT_COLORS = {
+  "style_b": {"accent": "#C4622D", "bg": "#F4EFE6", "bar": "#2D1A0E"},
+  "style_c": {"accent": "#4A7EFF", "bg": "#FFFFFF",  "bar": "#1A1A1A"},
+  "style_a": {"accent": "#FF9500", "bg": "#1a1a2e",  "bar": "#0f3460"}
+};
+
+function debounce(fn, ms) {
+  let t;
+  return (...args) => { clearTimeout(t); t = setTimeout(() => fn(...args), ms); };
+}
+
+async function loadPreview(idx) {
+  const frame = document.getElementById(`preview-${idx}`);
+  const loading = document.getElementById(`loading-${idx}`);
+  if (!frame) return;
+  if (loading) loading.style.display = 'flex';
+  try {
+    const resp = await fetch(`/api/preview/${SID}/${idx}`);
+    if (!resp.ok) throw new Error('err');
+    const html = await resp.text();
+    frame.onload = () => { if (loading) loading.style.display = 'none'; };
+    frame.srcdoc = html;
+  } catch {
+    if (loading) loading.textContent = '미리보기 불가';
+  }
+}
+
+function getCardData(idx) {
+  const els = document.querySelectorAll(`[data-idx="${idx}"][data-field]`);
+  const data = { index: idx };
+  els.forEach(el => {
+    const f = el.dataset.field;
+    data[f] = el.dataset.array === 'true'
+      ? el.value.split('\n').map(v => v.trim()).filter(Boolean)
+      : el.value;
+  });
+  const fsEls = document.querySelectorAll(`[data-idx="${idx}"][data-fs]`);
+  if (fsEls.length) {
+    data.font_sizes = {};
+    fsEls.forEach(el => { data.font_sizes[el.dataset.fs] = parseFloat(el.value); });
+  }
+  return data;
+}
+
+const _fsSaveTimers = {};
+function onFsChange(el, idx, key) {
+  document.getElementById(`fs${key}-val-${idx}`).textContent = parseFloat(el.value).toFixed(2);
+  clearTimeout(_fsSaveTimers[idx]);
+  _fsSaveTimers[idx] = setTimeout(() => { saveCard(idx); }, 400);
+}
+
+function setStatus(idx, cls, txt) {
+  const el = document.getElementById(`status-${idx}`);
+  if (!el) return;
+  el.className = `save-status ${cls}`;
+  el.textContent = txt;
+}
+
+async function saveCard(idx) {
+  setStatus(idx, 'saving', '저장 중...');
+  try {
+    await fetch(`/api/content/${SID}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ card: getCardData(idx) })
+    });
+    setStatus(idx, 'saved', '✓ 저장됨');
+    setTimeout(() => setStatus(idx, '', ''), 2500);
+    loadPreview(idx);
+  } catch {
+    setStatus(idx, '', '저장 실패');
+  }
+}
+
+const _saves = {};
+function onFieldChange(idx) {
+  if (!_saves[idx]) _saves[idx] = debounce(saveCard, 700);
+  _saves[idx](idx);
+}
+
+function syncHex(key) {
+  document.getElementById(`hex-${key}`).value = document.getElementById(`color-${key}`).value;
+}
+function syncPicker(key) {
+  const hex = document.getElementById(`hex-${key}`).value;
+  if (/^#[0-9A-Fa-f]{6}$/.test(hex)) document.getElementById(`color-${key}`).value = hex;
+}
+
+const _saveColors = debounce(async () => {
+  const colors = {
+    accent: document.getElementById('color-accent').value,
+    bg:     document.getElementById('color-bg').value,
+    bar:    document.getElementById('color-bar').value,
+  };
+  await fetch(`/api/content/${SID}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ colors })
+  });
+  document.querySelectorAll('#cards-list .card-panel[data-idx]').forEach(el => loadPreview(+el.dataset.idx));
+}, 500);
+function saveColors() { _saveColors(); }
+
+const _saveGlobal = debounce(async () => {
+  await fetch(`/api/content/${SID}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      style:   document.getElementById('sel-style').value,
+      account: document.getElementById('inp-account').value,
+    })
+  });
+  document.querySelectorAll('#cards-list .card-panel[data-idx]').forEach(el => loadPreview(+el.dataset.idx));
+}, 500);
+function saveGlobal() { _saveGlobal(); }
+
+async function onStyleChange() {
+  const style = document.getElementById('sel-style').value;
+  const c = DEFAULT_COLORS[style] || {};
+
+  // 색상 피커를 새 스타일 기본값으로 업데이트
+  ['accent', 'bg', 'bar'].forEach(k => {
+    if (c[k]) {
+      document.getElementById(`color-${k}`).value = c[k];
+      document.getElementById(`hex-${k}`).value = c[k];
+    }
+  });
+
+  // style + colors + account를 한 번에 저장
+  await fetch(`/api/content/${SID}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      style,
+      account: document.getElementById('inp-account').value,
+      colors: {
+        accent: c.accent || document.getElementById('color-accent').value,
+        bg:     c.bg     || document.getElementById('color-bg').value,
+        bar:    c.bar    || document.getElementById('color-bar').value,
+      }
+    })
+  });
+
+  // 저장 완료 후 한 번만 미리보기 갱신
+  document.querySelectorAll('#cards-list .card-panel[data-idx]').forEach(el => loadPreview(+el.dataset.idx));
+}
+
+async function saveFontSettings() {
+  await fetch(`/api/content/${SID}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      font_family: document.getElementById('sel-font').value,
+      font_scale:  parseFloat(document.getElementById('inp-font-scale').value),
+    })
+  });
+  document.querySelectorAll('#cards-list .card-panel[data-idx]').forEach(el => loadPreview(+el.dataset.idx));
+}
+const debouncedSaveFontSettings = debounce(saveFontSettings, 500);
+
+async function addCard(type) {
+  const r = await fetch(`/api/add_card/${SID}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ type })
+  });
+  if (r.ok) location.reload();
+}
+
+async function deleteCard(idx) {
+  if (!confirm('이 카드를 삭제하시겠습니까?')) return;
+  const r = await fetch(`/api/delete_card/${SID}/${idx}`, { method: 'POST' });
+  if (r.ok) location.reload();
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  document.querySelectorAll('#cards-list .card-panel[data-idx]').forEach(el => loadPreview(+el.dataset.idx));
+
+  Sortable.create(document.getElementById('cards-list'), {
+    handle: '.drag-handle',
+    animation: 160,
+    ghostClass: 'sortable-ghost',
+    chosenClass: 'sortable-chosen',
+    onEnd: async () => {
+      const order = Array.from(document.querySelectorAll('#cards-list .card-panel[data-idx]'))
+        .map(el => +el.dataset.idx);
+      const r = await fetch(`/api/reorder/${SID}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ order })
+      });
+      if (r.ok) location.reload();
+    }
+  });
+
+  document.getElementById('renderForm').addEventListener('submit', () => {
+    const btn = document.getElementById('renderBtn');
+    btn.disabled = true;
+    btn.textContent = '생성 중...';
+  });
+});
+</script>
+</body>
+</html>

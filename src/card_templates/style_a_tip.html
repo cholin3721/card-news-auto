@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <link href="https://fonts.googleapis.com/css2?family={{ font_gf }}&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --color-accent: {{ colors.accent }};
+      --color-bg: {{ colors.bg }};
+      --color-bar: {{ colors.bar }};
+      --fs: {{ font_scale }};
+      --fs-h: {{ fs_h }};
+      --fs-b: {{ fs_b }};
+      --fs-s: {{ fs_s }};
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { width: 1080px; height: 1350px; overflow: hidden; }
+    .card {
+      width: 1080px; height: 1350px;
+      background: #F8F9FB;
+      font-family: {{ font_css }};
+      position: relative;
+    }
+    .card::before {
+      content: '';
+      position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+      background-image: radial-gradient(circle, #DCDCDC 1.5px, transparent 1.5px);
+      background-size: 36px 36px; opacity: 0.6;
+    }
+    .content {
+      position: relative; padding: 80px 80px 100px;
+      display: flex; flex-direction: column; height: 100%;
+    }
+    .ai-label {
+      align-self: center; font-size: calc(36px * var(--fs) * var(--fs-s)); font-weight: 700;
+      color: var(--color-accent); letter-spacing: 3px; margin-bottom: 44px;
+    }
+    .title {
+      font-size: calc(88px * var(--fs) * var(--fs-h)); font-weight: 900; line-height: 1.2;
+      color: #1A1A1A; letter-spacing: -2px;
+      text-align: center; margin-bottom: 44px;
+    }
+    .accent { color: var(--color-accent); }
+    .info-box {
+      background: var(--color-bg); border-radius: 20px;
+      padding: 50px 56px; flex: 1;
+      display: flex; flex-direction: column; gap: 20px;
+    }
+    .info-number { font-size: calc(78px * var(--fs) * var(--fs-h)); font-weight: 900; color: var(--color-accent); letter-spacing: -1px; line-height: 1; }
+    .info-content { font-size: calc(52px * var(--fs) * var(--fs-b)); font-weight: 700; color: #fff; line-height: 1.5; flex: 1; white-space: pre-line; }
+    .info-example { font-size: calc(36px * var(--fs) * var(--fs-s)); color: rgba(255,255,255,0.5); line-height: 1.6; white-space: pre-line; }
+    .branding {
+      position: absolute; bottom: 44px; left: 50%; transform: translateX(-50%);
+      color: #aaa; font-size: calc(29px * var(--fs) * var(--fs-s)); font-weight: 700; letter-spacing: 1px;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="content">
+      <div class="ai-label">AI</div>
+      <div class="title">{{ title_html | safe }}</div>
+      <div class="info-box">
+        <div class="info-number">{{ card.tip_number or "01" }}</div>
+        <div class="info-content">{{ card.tip_content }}</div>
+        {% if card.tip_example %}<div class="info-example">→ {{ card.tip_example }}</div>{% endif %}
+      </div>
+    </div>
+    <div class="branding">{{ account }}</div>
+  </div>
+</body>
+</html>

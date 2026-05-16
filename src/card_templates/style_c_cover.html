@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <link href="https://fonts.googleapis.com/css2?family={{ font_gf }}&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --color-accent: {{ colors.accent }};
+      --color-bg: {{ colors.bg }};
+      --color-bar: {{ colors.bar }};
+      --fs: {{ font_scale }};
+      --fs-h: {{ fs_h }};
+      --fs-b: {{ fs_b }};
+      --fs-s: {{ fs_s }};
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { width: 1080px; height: 1350px; overflow: hidden; }
+    .card {
+      width: 1080px; height: 1350px;
+      background: var(--color-bg);
+      font-family: {{ font_css }};
+      position: relative;
+      display: flex; flex-direction: column;
+      padding: 80px 80px 90px;
+    }
+    .icon-area {
+      display: grid; grid-template-columns: 1fr 1fr 1fr;
+      gap: 22px; flex: 1; align-content: center;
+      margin-bottom: 50px;
+    }
+    .icon-item {
+      aspect-ratio: 1; background: #f5f5f5;
+      border-radius: 28px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 88px;
+    }
+    .icon-item.dark { background: var(--color-bar); }
+    .category {
+      font-family: 'Inter', sans-serif;
+      font-size: calc(34px * var(--fs) * var(--fs-s)); color: #888; margin-bottom: 18px; letter-spacing: 0.5px;
+    }
+    .category strong { color: var(--color-bar); font-weight: 600; }
+    .title {
+      font-size: calc(96px * var(--fs) * var(--fs-h)); font-weight: 900; line-height: 1.2;
+      color: var(--color-bar); letter-spacing: -2px; margin-bottom: 18px;
+    }
+    .accent { color: var(--color-accent); }
+    .subtitle {
+      font-size: calc(42px * var(--fs) * var(--fs-b)); color: #888; line-height: 1.5;
+      letter-spacing: -0.3px; margin-bottom: 50px; white-space: pre-line;
+    }
+    .footer {
+      display: flex; justify-content: space-between; align-items: center;
+      padding-top: 36px; border-top: 1px solid #eee; margin-top: auto;
+    }
+    .credit { font-family: 'Inter', sans-serif; font-size: calc(29px * var(--fs) * var(--fs-s)); color: #bbb; letter-spacing: 0.5px; }
+    .brand { font-family: 'Inter', sans-serif; font-size: calc(36px * var(--fs) * var(--fs-s)); font-weight: 700; color: var(--color-bar); letter-spacing: 0.5px; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    {% if card.icons %}
+    <div class="icon-area">
+      {% for icon in card.icons %}
+      <div class="icon-item">{{ icon }}</div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div style="flex:1"></div>
+    {% endif %}
+    {% if card.category %}
+    <div class="category"><strong>{{ card.category }}</strong></div>
+    {% endif %}
+    <div class="title">{{ title_html | safe }}</div>
+    {% if card.subtitle %}
+    <div class="subtitle">{{ card.subtitle }}</div>
+    {% endif %}
+    <div class="footer">
+      <span class="credit">IMAGE CREDIT | {{ card.credit or "AI Supporters" }}</span>
+      <span class="brand">{{ card.brand or account }}</span>
+    </div>
+  </div>
+</body>
+</html>
