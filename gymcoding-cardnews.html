@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>짐코딩 카드뉴스</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700;900&family=Bebas+Neue&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: #111;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 40px 20px;
+    gap: 20px;
+    font-family: 'Noto Sans KR', sans-serif;
+  }
+
+  .card {
+    width: 600px;
+    height: 750px;
+    background: #0d0d0d;
+    border-radius: 20px;
+    padding: 56px 52px;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  /* 배경 그라데이션 원 장식 */
+  .card::before {
+    content: '';
+    position: absolute;
+    width: 300px;
+    height: 300px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255,100,0,0.08) 0%, transparent 70%);
+    top: -80px;
+    right: -80px;
+    pointer-events: none;
+  }
+
+  .card-number {
+    position: absolute;
+    top: 28px;
+    right: 36px;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 15px;
+    color: #555;
+    letter-spacing: 2px;
+  }
+
+  /* 로고 영역 */
+  .logo {
+    position: absolute;
+    top: 28px;
+    left: 36px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .logo-icon {
+    width: 30px;
+    height: 30px;
+    background: #ff6600;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+  }
+  .logo-text {
+    font-size: 13px;
+    font-weight: 700;
+    color: #888;
+    letter-spacing: 1px;
+  }
+
+  /* 태그 */
+  .tag {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 700;
+    color: #ff6600;
+    letter-spacing: 2px;
+    margin-bottom: 18px;
+    text-transform: uppercase;
+  }
+
+  /* 메인 타이틀 */
+  .title {
+    font-size: 42px;
+    font-weight: 900;
+    line-height: 1.2;
+    color: #fff;
+    margin-bottom: 10px;
+  }
+  .title .highlight {
+    color: #ff6600;
+  }
+
+  /* 서브타이틀 */
+  .subtitle {
+    font-size: 16px;
+    color: #888;
+    margin-bottom: 40px;
+    line-height: 1.6;
+  }
+
+  /* 정보 박스들 */
+  .info-box {
+    background: #1a1a1a;
+    border-radius: 12px;
+    padding: 18px 22px;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .info-box .label {
+    font-size: 11px;
+    font-weight: 700;
+    color: #ff6600;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+  .info-box .value {
+    font-size: 16px;
+    font-weight: 700;
+    color: #fff;
+  }
+  .info-box .icon {
+    font-size: 22px;
+    width: 36px;
+    text-align: center;
+    flex-shrink: 0;
+  }
+  .info-box.green { border-left: 3px solid #2ecc71; }
+  .info-box.orange { border-left: 3px solid #ff6600; }
+  .info-box.blue { border-left: 3px solid #3498db; }
+  .info-box.purple { border-left: 3px solid #9b59b6; }
+
+  /* 결과 요약 바 */
+  .result-bar {
+    background: linear-gradient(135deg, #1a0a00, #2a1000);
+    border: 1px solid #ff660033;
+    border-radius: 12px;
+    padding: 20px 24px;
+    margin-top: 20px;
+    text-align: center;
+  }
+  .result-bar .result-text {
+    font-size: 15px;
+    font-weight: 700;
+    color: #ff6600;
+  }
+
+  /* 테이블 */
+  .compare-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 10px;
+  }
+  .compare-table th {
+    font-size: 12px;
+    color: #888;
+    font-weight: 700;
+    padding: 10px 14px;
+    text-align: left;
+    border-bottom: 1px solid #222;
+  }
+  .compare-table td {
+    font-size: 15px;
+    font-weight: 700;
+    padding: 14px;
+    border-bottom: 1px solid #1a1a1a;
+    color: #fff;
+  }
+  .compare-table td.old { color: #666; }
+  .compare-table td.new { color: #ff6600; }
+  .compare-table tbody tr:last-child td { border-bottom: none; }
+
+  /* 숫자 강조 */
+  .big-number {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 100px;
+    color: #ff6600;
+    line-height: 1;
+    letter-spacing: -2px;
+  }
+  .big-number-unit {
+    font-size: 32px;
+    color: #ff6600;
+    font-weight: 900;
+  }
+
+  /* 스텝 */
+  .step-item {
+    background: #1a1a1a;
+    border-radius: 12px;
+    padding: 16px 20px;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .step-num {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    font-size: 16px;
+    flex-shrink: 0;
+  }
+  .step-num.blue { background: #1a3a5c; color: #3498db; }
+  .step-num.green { background: #0a2a1a; color: #2ecc71; }
+  .step-num.purple { background: #2a1a3a; color: #9b59b6; }
+  .step-label {
+    font-size: 11px;
+    color: #666;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 4px;
+  }
+  .step-desc {
+    font-size: 15px;
+    font-weight: 700;
+    color: #fff;
+  }
+  .step-desc .hl { color: #ff6600; }
+
+  /* 그리드 2x2 */
+  .grid-2x2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-top: 10px;
+  }
+  .grid-item {
+    border-radius: 12px;
+    padding: 20px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .grid-item.dark-blue { background: #0d1f33; }
+  .grid-item.dark-green { background: #0d2218; }
+  .grid-item.dark-purple { background: #1a0d2e; }
+  .grid-item.dark-red { background: #2a0d0d; }
+  .grid-item .g-icon { font-size: 24px; }
+  .grid-item .g-title { font-size: 15px; font-weight: 900; color: #fff; }
+  .grid-item .g-title.blue { color: #3498db; }
+  .grid-item .g-title.green { color: #2ecc71; }
+  .grid-item .g-title.purple { color: #9b59b6; }
+  .grid-item .g-title.orange { color: #ff6600; }
+  .grid-item .g-desc { font-size: 13px; color: #888; }
+
+  /* 에이전트 다이어그램 */
+  .agent-diagram {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+    margin: 20px 0;
+  }
+  .lead-agent {
+    background: #2a1500;
+    border: 2px solid #ff6600;
+    border-radius: 10px;
+    padding: 12px 32px;
+    text-align: center;
+  }
+  .lead-agent .la-label { font-size: 10px; color: #ff6600; font-weight: 700; letter-spacing: 2px; }
+  .lead-agent .la-name { font-size: 18px; font-weight: 900; color: #fff; }
+  .arrow-down { color: #555; font-size: 20px; }
+  .sub-agents {
+    display: flex;
+    gap: 12px;
+    width: 100%;
+  }
+  .sub-agent {
+    flex: 1;
+    border-radius: 10px;
+    padding: 14px 10px;
+    text-align: center;
+  }
+  .sub-agent .sa-label { font-size: 9px; color: #888; font-weight: 700; letter-spacing: 1px; margin-bottom: 6px; }
+  .sub-agent .sa-name { font-size: 14px; font-weight: 900; color: #fff; }
+  .sub-agent.blue { background: #0d1f33; }
+  .sub-agent.green { background: #0d2218; }
+  .sub-agent.purple { background: #1a0d2e; }
+  .sub-note {
+    font-size: 12px;
+    color: #666;
+    background: #1a1a1a;
+    border-radius: 20px;
+    padding: 6px 16px;
+  }
+
+  /* writer-grader */
+  .wg-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 20px 0;
+  }
+  .wg-box {
+    flex: 1;
+    border-radius: 12px;
+    padding: 20px;
+    text-align: center;
+  }
+  .wg-box .wg-label { font-size: 11px; font-weight: 700; letter-spacing: 2px; margin-bottom: 8px; text-transform: uppercase; }
+  .wg-box .wg-name { font-size: 20px; font-weight: 900; color: #fff; }
+  .wg-box.wblue { background: #0d1f33; }
+  .wg-box.wblue .wg-label { color: #3498db; }
+  .wg-box.wpurple { background: #1a0d2e; }
+  .wg-box.wpurple .wg-label { color: #9b59b6; }
+  .wg-arrow { font-size: 24px; color: #888; flex-shrink: 0; }
+
+  .repeat-box {
+    background: #1a0500;
+    border: 1px solid #ff660044;
+    border-radius: 12px;
+    padding: 20px;
+    text-align: center;
+    margin-bottom: 12px;
+  }
+  .repeat-box .rb-title { font-size: 13px; color: #ff6600; font-weight: 700; margin-bottom: 12px; }
+  .repeat-box .rb-num { font-family: 'Bebas Neue', sans-serif; font-size: 72px; color: #ff6600; line-height: 1; }
+  .repeat-box .rb-unit { font-size: 28px; color: #ff6600; font-weight: 900; }
+  .repeat-box .rb-desc { font-size: 12px; color: #888; margin-top: 6px; }
+
+  /* NOW LIVE 뱃지 */
+  .live-badge {
+    display: inline-block;
+    background: #0d2a0d;
+    border: 1px solid #2ecc71;
+    border-radius: 20px;
+    padding: 5px 16px;
+    font-size: 12px;
+    font-weight: 700;
+    color: #2ecc71;
+    letter-spacing: 1px;
+    margin-bottom: 20px;
+  }
+
+  /* 마지막 슬라이드 CTA */
+  .cta-box {
+    background: #ff6600;
+    border-radius: 14px;
+    padding: 20px;
+    text-align: center;
+    margin-top: 30px;
+  }
+  .cta-box .cta-text {
+    font-size: 18px;
+    font-weight: 900;
+    color: #fff;
+  }
+
+  /* 구분선 */
+  .divider {
+    width: 48px;
+    height: 3px;
+    background: #ff6600;
+    border-radius: 2px;
+    margin-bottom: 24px;
+  }
+
+  /* 페이지 번호 표시 */
+  .page-indicator {
+    display: flex;
+    gap: 6px;
+    justify-content: center;
+    margin-top: 30px;
+  }
+  .dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #333;
+  }
+  .dot.active { background: #ff6600; }
+</style>
+</head>
+<body>
+
+<!-- 슬라이드 1: 표지 -->
+<div class="card">
+  <div class="logo">
+    <div class="logo-icon">🦍</div>
+    <div class="logo-text">GYMCODING</div>
+  </div>
+  <div class="card-number">1 / 10</div>
+  <div style="margin-top: 20px;">
+    <div class="tag"># 클로드SF컨퍼런스</div>
+    <div class="title">AI 판이<br><span class="highlight">또 뒤집혔다</span></div>
+    <div class="subtitle" style="margin-top: 16px;">2026년 5월, 샌프란시스코에서<br>일어난 일을 정리했습니다</div>
+    <div class="divider"></div>
+    <div style="display: flex; flex-direction: column; gap: 10px;">
+      <div class="info-box orange">
+        <div class="icon">🚀</div>
+        <div>
+          <div class="label">결과</div>
+          <div class="value">Claude Code 한도 2배 + 신기능 4가지</div>
+        </div>
+      </div>
+      <div class="info-box blue">
+        <div class="icon">💡</div>
+        <div>
+          <div class="label">핵심</div>
+          <div class="value">아이디어 → 서비스 거리가 또 줄었다</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 슬라이드 2: WHAT HAPPENED -->
+<div class="card">
+  <div class="logo">
+    <div class="logo-icon">🦍</div>
+    <div class="logo-text">GYMCODING</div>
+  </div>
+  <div class="card-number">2 / 10</div>
+  <div style="margin-top: 20px;">
+    <div class="tag">WHAT HAPPENED</div>
+    <div class="title">개발자 행사 하나에<br><span class="highlight">업계가 흔들렸다</span></div>
+    <div class="divider"></div>
+    <div class="info-box blue">
+      <div class="icon">📍</div>
+      <div>
+        <div class="label">WHEN · WHERE</div>
+        <div class="value">2026년 5월 · <span style="color:#3498db">샌프란시스코</span></div>
+      </div>
+    </div>
+    <div class="info-box green">
+      <div class="icon">🎤</div>
+      <div>
+        <div class="label">EVENT</div>
+        <div class="value">Anthropic <span style="color:#2ecc71">연례 개발자 컨퍼런스</span></div>
+      </div>
+    </div>
+    <div class="info-box orange">
+      <div class="icon">🎯</div>
+      <div>
+        <div class="label">RESULT</div>
+        <div class="value">Claude Code 한도 <span style="color:#ff6600">2배</span> + Managed Agents 신기능 <span style="color:#ff6600">4가지</span></div>
+      </div>
+    </div>
+    <div class="result-bar">
+      <div class="result-text">아이디어 → 서비스 거리가 또 줄었다</div>
+    </div>
+  </div>
+</div>
+
+<!-- 슬라이드 3: Rate Limits -->
+<div class="card">
+  <div class="logo">
+    <div class="logo-icon">🦍</div>
+    <div class="logo-text">GYMCODING</div>
+  </div>
+  <div class="card-number">3 / 10</div>
+  <div style="margin-top: 20px;">
+    <div class="tag">발표 1 · RATE LIMITS</div>
+    <div class="title">Claude Code 한도<br>그냥 <span class="highlight">2배 됐습니다</span></div>
+    <div class="divider"></div>
+    <div class="live-badge">● NOW LIVE — 오늘부터 적용</div>
+    <div style="background: #1a1a1a; border-radius: 14px; overflow: hidden;">
+      <table class="compare-table">
+        <thead>
+          <tr>
+            <th>항목</th>
+            <th>기존</th>
+            <th>변경 후</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td style="color:#ccc; font-size:14px;">Claude Code 사용량</td>
+            <td class="old">1×</td>
+            <td class="new">2×</td>
+          </tr>
+          <tr>
+            <td style="color:#ccc; font-size:14px;">Claude Opus API</td>
+            <td class="old">기존</td>
+            <td class="new">상향 조정</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="result-bar" style="margin-top: 16px;">
+      <div class="result-text">유료 플랜 그대로 두고 사용량만 2배</div>
+    </div>
+  </div>
+</div>
+
+<!-- 슬라이드 4: 한 줄 소개 -->
+<div class="card">
+  <div class="logo">
+    <div class="logo-icon">🦍</div>
+    <div class="logo-text">GYMCODING</div>
+  </div>
+  <div class="card-number">4 / 10</div>
+  <div style="margin-top: 20px;">
+    <div class="tag">한 줄 정리</div>
+    <div class="title">AI가 <span class="highlight">도구에서</span><br><span class="highlight">동료로</span> 넘어가는 중</div>
+    <div class="divider"></div>
+    <div class="grid-2x2">
+      <div class="grid-item dark-blue">
+        <div class="g-icon">🧠</div>
+        <div class="g-title blue">Dreaming</div>
+        <div class="g-desc">어제의 실수를 기억한다</div>
+      </div>
+      <div class="grid-item dark-green">
+        <div class="g-icon">👥</div>
+        <div class="g-title green">Multiagent</div>
+        <div class="g-desc">팀처럼 일을 나눈다</div>
+      </div>
+      <div class="grid-item dark-purple">
+        <div class="g-icon">✅</div>
+        <div class="g-title purple">Outcomes</div>
+        <div class="g-desc">스스로 채점하고 다시 한다</div>
+      </div>
+      <div class="grid-item dark-red">
+        <div class="g-icon">🔔</div>
+        <div class="g-title orange">Webhooks</div>
+        <div class="g-desc">끝나면 알림으로 보고한다</div>
+      </div>
+    </div>
+    <div class="result-bar" style="margin-top: 14px;">
+      <div class="result-text">이젠 AI를 매니징하는 사람의 시대</div>
+    </div>
+  </div>
+</div>
+
+<!-- 슬라이드 5: Dreaming -->
+<div class="card">
+  <div class="logo">
+    <div class="logo-icon">🦍</div>
+    <div class="logo-text">GYMCODING</div>
+  </div>
+  <div class="card-number">5 / 10</div>
+  <div style="margin-top: 20px;">
+    <div class="tag">신기능 1 · DREAMING</div>
+    <div class="title">AI가 자면서<br><span class="highlight">어제의 실수를 복습</span>한다</div>
+    <div class="divider"></div>
+    <div class="info-box" style="background:#1a1a1a; margin-bottom: 20px;">
+      <div style="flex:1; font-size:14px; color:#ccc; line-height:1.6;">
+        지난 작업 자동 리뷰 → <span style="color:#ff6600; font-weight:700;">메모리에 저장</span>해서 다음엔 덜 틀림
+      </div>
+    </div>
+    <div class="step-item">
+      <div class="step-num blue">1</div>
+      <div>
+        <div class="step-label">DETECT</div>
+        <div class="step-desc">반복 실수 자동 감지</div>
+      </div>
+    </div>
+    <div class="step-item">
+      <div class="step-num green">2</div>
+      <div>
+        <div class="step-label">EXTRACT</div>
+        <div class="step-desc">팀 워크플로우 <span class="hl">패턴 추출</span></div>
+      </div>
+    </div>
+    <div class="step-item">
+      <div class="step-num purple">3</div>
+      <div>
+        <div class="step-label">UPDATE</div>
+        <div class="step-desc">메모리 자동 업데이트</div>
+      </div>
+    </div>
+    <div class="result-bar" style="margin-top: 14px;">
+      <div class="result-text">쓸수록 똑똑해지는 진짜 학습</div>
+    </div>
+  </div>
+</div>
+
+<!-- 슬라이드 6: Multiagent -->
+<div class="card">
+  <div class="logo">
+    <div class="logo-icon">🦍</div>
+    <div class="logo-text">GYMCODING</div>
+  </div>
+  <div class="card-number">6 / 10</div>
+  <div style="margin-top: 20px;">
+    <div class="tag">신기능 2 · MULTIAGENT</div>
+    <div class="title">AI 팀장이 <span class="highlight">일을 쪼개서</span><br>팀원에게 나눈다</div>
+    <div class="divider"></div>
+    <div class="agent-diagram">
+      <div class="lead-agent">
+        <div class="la-label">LEAD AGENT</div>
+        <div class="la-name">팀장 AI</div>
+      </div>
+      <div class="arrow-down">↓&nbsp;&nbsp;&nbsp;&nbsp;↓&nbsp;&nbsp;&nbsp;&nbsp;↓</div>
+      <div class="sub-agents">
+        <div class="sub-agent blue">
+          <div class="sa-label">SUB</div>
+          <div class="sa-name">코딩 전문가</div>
+        </div>
+        <div class="sub-agent green">
+          <div class="sa-label">SUB</div>
+          <div class="sa-name">리서치 전문가</div>
+        </div>
+        <div class="sub-agent purple">
+          <div class="sa-label">SUB</div>
+          <div class="sa-name">디자인 전문가</div>
+        </div>
+      </div>
+      <div class="sub-note">● 각자 다른 모델·도구로 동시에 작업</div>
+    </div>
+    <div class="result-bar">
+      <div class="result-text">혼자 일하는 AI → 팀으로 일하는 AI</div>
+    </div>
+  </div>
+</div>
+
+<!-- 슬라이드 7: Outcomes -->
+<div class="card">
+  <div class="logo">
+    <div class="logo-icon">🦍</div>
+    <div class="logo-text">GYMCODING</div>
+  </div>
+  <div class="card-number">7 / 10</div>
+  <div style="margin-top: 20px;">
+    <div class="tag">신기능 3 · OUTCOMES</div>
+    <div class="title">채점 AI가 결과물을<br><span class="highlight">다시 검사한다</span></div>
+    <div class="divider"></div>
+    <div class="wg-row">
+      <div class="wg-box wblue">
+        <div class="wg-label">WRITER</div>
+        <div class="wg-name">작업 AI</div>
+      </div>
+      <div class="wg-arrow">결과물 →</div>
+      <div class="wg-box wpurple">
+        <div class="wg-label">GRADER</div>
+        <div class="wg-name">채점 AI</div>
+      </div>
+    </div>
+    <div class="repeat-box">
+      <div class="rb-title">기준 미달이면 자동 재시도 · 통과까지 반복</div>
+      <div>
+        <span class="rb-num">+10</span><span class="rb-unit">p</span>
+      </div>
+      <div class="rb-desc">어려운 문제 성공률 상승 (Anthropic 내부 벤치마크 기준)</div>
+    </div>
+    <div class="result-bar">
+      <div class="result-text">숙제 검사하고 다시 시키는 AI</div>
+    </div>
+  </div>
+</div>
+
+<!-- 슬라이드 8: Webhooks -->
+<div class="card">
+  <div class="logo">
+    <div class="logo-icon">🦍</div>
+    <div class="logo-text">GYMCODING</div>
+  </div>
+  <div class="card-number">8 / 10</div>
+  <div style="margin-top: 20px;">
+    <div class="tag">신기능 4 · WEBHOOKS × OUTCOMES</div>
+    <div class="title">끝나면 <span class="highlight">알림이</span><br>카톡처럼 옵니다</div>
+    <div class="divider"></div>
+    <div class="step-item">
+      <div style="font-size: 22px; width: 36px; text-align: center;">🌙</div>
+      <div>
+        <div class="step-label">STEP 1 · 자기 전</div>
+        <div class="step-desc">기준(Outcomes) 정해두고 던지기</div>
+      </div>
+    </div>
+    <div class="step-item" style="background: #0d2218;">
+      <div style="font-size: 22px; width: 36px; text-align: center;">😴</div>
+      <div>
+        <div class="step-label">STEP 2 · 자는 동안</div>
+        <div class="step-desc">AI 혼자 알아서 <span class="hl">작업 진행</span></div>
+      </div>
+    </div>
+    <div class="step-item" style="background: #1a0d2e;">
+      <div style="font-size: 22px; width: 36px; text-align: center;">☀️</div>
+      <div>
+        <div class="step-label">STEP 3 · 일어나면</div>
+        <div class="step-desc">"다 됐어요" 알림 도착</div>
+      </div>
+    </div>
+    <div class="result-bar" style="margin-top: 14px;">
+      <div class="result-text">AI 일 시켜놓고 나는 자도 됨</div>
+    </div>
+  </div>
+</div>
+
+<!-- 슬라이드 9: 총정리 -->
+<div class="card">
+  <div class="logo">
+    <div class="logo-icon">🦍</div>
+    <div class="logo-text">GYMCODING</div>
+  </div>
+  <div class="card-number">9 / 10</div>
+  <div style="margin-top: 20px;">
+    <div class="tag">한 줄 정리</div>
+    <div class="title">AI가 <span class="highlight">도구에서<br>동료로</span> 넘어가는 중</div>
+    <div class="divider"></div>
+    <div class="grid-2x2">
+      <div class="grid-item dark-blue">
+        <div class="g-icon">🧠</div>
+        <div class="g-title blue">Dreaming</div>
+        <div class="g-desc">어제의 실수를 기억한다</div>
+      </div>
+      <div class="grid-item dark-green">
+        <div class="g-icon">👥</div>
+        <div class="g-title green">Multiagent</div>
+        <div class="g-desc">팀처럼 일을 나눈다</div>
+      </div>
+      <div class="grid-item dark-purple">
+        <div class="g-icon">✅</div>
+        <div class="g-title purple">Outcomes</div>
+        <div class="g-desc">스스로 채점하고 다시 한다</div>
+      </div>
+      <div class="grid-item dark-red">
+        <div class="g-icon">🔔</div>
+        <div class="g-title orange">Webhooks</div>
+        <div class="g-desc">끝나면 알림으로 보고한다</div>
+      </div>
+    </div>
+    <div class="result-bar" style="margin-top: 14px;">
+      <div class="result-text">이젠 AI를 매니징하는 사람의 시대</div>
+    </div>
+  </div>
+</div>
+
+<!-- 슬라이드 10: CTA -->
+<div class="card">
+  <div class="logo">
+    <div class="logo-icon">🦍</div>
+    <div class="logo-text">GYMCODING</div>
+  </div>
+  <div class="card-number">10 / 10</div>
+  <div style="margin-top: 20px; text-align: center;">
+    <div style="font-size: 80px; margin-bottom: 20px;">🦍</div>
+    <div class="tag" style="text-align:center;">START NOW</div>
+    <div class="title" style="text-align: center;">AI 환경 설계,<br><span class="highlight">더 깊이 배우고 싶다면</span></div>
+    <div class="subtitle" style="text-align: center; margin-top: 16px;">저장하고 팔로우해두면<br>새로운 AI 활용법을 가장 빠르게 받아볼 수 있어요</div>
+    <div class="cta-box">
+      <div class="cta-text">짐코딩 팔로우</div>
+    </div>
+    <div style="margin-top: 20px; background:#1a1a1a; border-radius: 12px; padding: 16px; display: flex; align-items: center; gap: 14px;">
+      <div style="background:#ff6600; border-radius: 8px; padding: 10px 14px; font-size: 11px; font-weight: 900; color:#fff; line-height:1.3; text-align:center;">CLAUDE<br>CODE</div>
+      <div>
+        <div style="font-size: 12px; color:#ff6600; font-weight:700; margin-bottom: 4px;">15% 할인 중</div>
+        <div style="font-size: 15px; font-weight: 900; color:#fff;">클로드 코드 완벽 마스터</div>
+        <div style="font-size: 12px; color:#888;">출시 5개월 만에 수강생 7,000명+ 돌파</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

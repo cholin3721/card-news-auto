@@ -12,6 +12,9 @@ from flask import Flask, render_template, request, redirect, url_for, send_from_
 from src.ai_generator import generate_card_content
 from src.web_search import search_topic, format_search_context
 from src.html_renderer import render_all_cards, render_card_html, _resolve_colors, FONTS, DEFAULT_FONT, DEFAULT_FONT_SCALE
+from src.pptx_renderer import render_pptx, render_pptx_editable
+
+ALLOWED_IMAGE_EXTS = {".jpg", ".jpeg", ".png", ".webp", ".gif"}
 
 load_dotenv()
 
@@ -56,10 +59,11 @@ def _append_cta_card(content: dict) -> dict:
     cards.append({
         "index": new_idx,
         "type": "cta",
+        "tag": "FOLLOW",
         "title": "더 많은 꿀팁이\n궁금하다면?",
-        "accent": "",
-        "cta_body": "팔로우하고 매일 업데이트되는\n정보를 놓치지 마세요!",
-        "cta_keyword": "",
+        "accent": "꿀팁",
+        "subtitle": "팔로우하고 매일 업데이트되는 정보를 놓치지 마세요!",
+        "cta_text": "팔로우 & 저장",
     })
     content["cards"] = cards
     content["total"] = len(cards)
@@ -71,6 +75,19 @@ def _zip_filename(content: dict) -> str:
     topic = content.get("topic", "카드뉴스")
     slug = re.sub(r'[\\/:*?"<>|\s]+', "_", topic)[:24].strip("_")
     return f"{date}_{slug}.zip"
+
+
+_TYPE_DEFAULTS: dict[str, dict] = {
+    "text_cover":    {"tag": "TREND", "top_subtitle": "", "highlight_label": "", "title": "", "accent": "", "subtitle": "", "source": ""},
+    "photo_cover":   {"tag": "TREND", "title": "", "accent": "", "subtitle": "", "source": ""},
+    "photo_content": {"tag": "TREND", "title": "", "accent": "", "body_text": "", "source": ""},
+    "photo_dual":    {"tag": "INSIGHT", "title": "", "accent": "", "insight_emoji": "💡", "insight_label": "", "body_text": "", "source": ""},
+    "photo_mixed":   {"tag": "POINT", "title": "", "accent": "", "body_text": "", "source": ""},
+    "cta":           {"tag": "FOLLOW", "title": "", "accent": "", "subtitle": "", "cta_text": "팔로우 & 저장"},
+    "cover":         {"tag": "", "title": "", "accent": "", "subtitle": "", "teaser": ""},
+    "tip":           {"title": "", "tip_number": "01", "tip_content": "", "tip_example": "", "teaser": ""},
+    "comparison":    {"title": "", "error_label": "흔한 오해들", "errors": [], "solution_label": "사실은", "solution_highlight": "", "solution_body": "", "teaser": ""},
+}
 
 
 def _reindex_cards(cards: list) -> list:
@@ -207,6 +224,13 @@ def api_save_content(sid):
         card_idx = card_data.get("index")
         for i, c in enumerate(content.get("cards", [])):
             if c.get("index") == card_idx:
+                # region_colors / bg_gradient 가 빈 dict 면 제거(override 끔)
+                if "region_colors" in card_data and not card_data["region_colors"]:
+                    card_data.pop("region_colors")
+                    content["cards"][i].pop("region_colors", None)
+                if "bg_gradient" in card_data and not card_data["bg_gradient"]:
+                    card_data.pop("bg_gradient")
+                    content["cards"][i].pop("bg_gradient", None)
                 content["cards"][i].update(card_data)
                 break
 
@@ -244,6 +268,44 @@ def api_add_card(sid):
             "solution_highlight": "핵심 내용", "solution_body": "설명 내용을 입력하세요.",
             "teaser": "계속 읽어보세요",
         }
+    elif card_type == "photo_content":
+        new_card = {
+            "index": new_idx, "type": "photo_content",
+            "tag": "TREND", "title": "소제목을 입력하세요", "accent": "",
+            "body_text": "본문 내용을 입력하세요.", "source": "",
+        }
+    elif card_type == "photo_dual":
+        new_card = {
+            "index": new_idx, "type": "photo_dual",
+            "tag": "INSIGHT", "title": "소제목을 입력하세요", "accent": "",
+            "insight_emoji": "💡", "insight_label": "핵심 인사이트",
+            "body_text": "본문 내용을 입력하세요.", "source": "",
+        }
+    elif card_type == "photo_mixed":
+        new_card = {
+            "index": new_idx, "type": "photo_mixed",
+            "tag": "POINT", "title": "소제목을 입력하세요", "accent": "",
+            "body_text": "설명 내용을 입력하세요.", "source": "",
+        }
+    elif card_type == "text_cover":
+        new_card = {
+            "index": new_idx, "type": "text_cover",
+            "tag": "TREND", "top_subtitle": "오늘의 주제를 소개합니다",
+            "highlight_label": "지금 바로 시작!", "title": "제목을\n입력하세요", "accent": "",
+            "subtitle": "부제목을 입력하세요.", "source": "",
+        }
+    elif card_type == "photo_cover":
+        new_card = {
+            "index": new_idx, "type": "photo_cover",
+            "tag": "TREND", "title": "제목을\n입력하세요", "accent": "",
+            "subtitle": "부제목을 입력하세요.", "source": "",
+        }
+    elif card_type == "cta":
+        new_card = {
+            "index": new_idx, "type": "cta",
+            "tag": "FOLLOW", "title": "더 많은 내용이\n궁금하다면?", "accent": "",
+            "subtitle": "팔로우하고 최신 정보를 받아보세요!", "cta_text": "팔로우 & 저장",
+        }
     else:
         new_card = {
             "index": new_idx, "type": "tip",
@@ -268,6 +330,87 @@ def api_delete_card(sid, idx):
     _reindex_cards(cards)
     content["cards"] = cards
     content["total"] = len(cards)
+    _save_content(sid, content)
+    return jsonify({"ok": True})
+
+
+@app.route("/api/upload_image/<sid>/<int:idx>", methods=["POST"])
+def api_upload_image(sid, idx):
+    content = _load_content(sid)
+    if not content:
+        return jsonify({"error": "not found"}), 404
+    file = request.files.get("image")
+    if not file or not file.filename:
+        return jsonify({"error": "no file"}), 400
+    ext = Path(file.filename).suffix.lower()
+    if ext not in ALLOWED_IMAGE_EXTS:
+        return jsonify({"error": "invalid type"}), 400
+
+    slot = request.form.get("slot", "1")
+    images_dir = OUTPUT_BASE / sid / "images"
+    images_dir.mkdir(parents=True, exist_ok=True)
+    suffix = "_2" if slot == "2" else ""
+    filename = f"card_{idx:02d}{suffix}{ext}"
+    file.save(images_dir / filename)
+
+    image_url = f"/output/{sid}/images/{filename}"
+    field = "image_url2" if slot == "2" else "image_url"
+    for i, c in enumerate(content.get("cards", [])):
+        if c.get("index") == idx:
+            content["cards"][i][field] = image_url
+            break
+    _save_content(sid, content)
+    return jsonify({"ok": True, "image_url": image_url})
+
+
+@app.route("/download_pptx/<sid>")
+def download_pptx(sid):
+    content = _load_content(sid)
+    if not content:
+        return redirect(url_for("editor", sid=sid))
+    out_dir = OUTPUT_BASE / sid
+    pptx_path = render_pptx(content, out_dir)
+    date = datetime.now().strftime("%Y%m%d")
+    topic = content.get("topic", "카드뉴스")
+    slug = re.sub(r'[\\/:*?"<>|\s]+', "_", topic)[:24].strip("_")
+    return send_file(
+        pptx_path, mimetype="application/vnd.openxmlformats-officedocument.presentationml.presentation",
+        as_attachment=True, download_name=f"{date}_{slug}.pptx"
+    )
+
+
+@app.route("/download_pptx_edit/<sid>")
+def download_pptx_edit(sid):
+    content = _load_content(sid)
+    if not content:
+        return redirect(url_for("editor", sid=sid))
+    out_dir = OUTPUT_BASE / sid
+    pptx_path = render_pptx_editable(content, out_dir)
+    date = datetime.now().strftime("%Y%m%d")
+    topic = content.get("topic", "카드뉴스")
+    slug = re.sub(r'[\\/:*?"<>|\s]+', "_", topic)[:24].strip("_")
+    return send_file(
+        pptx_path, mimetype="application/vnd.openxmlformats-officedocument.presentationml.presentation",
+        as_attachment=True, download_name=f"{date}_{slug}_편집용.pptx"
+    )
+
+
+@app.route("/api/change_type/<sid>/<int:idx>", methods=["POST"])
+def api_change_type(sid, idx):
+    content = _load_content(sid)
+    if not content:
+        return jsonify({"error": "not found"}), 404
+    new_type = (request.get_json(force=True) or {}).get("type")
+    if not new_type or new_type not in _TYPE_DEFAULTS:
+        return jsonify({"error": "invalid type"}), 400
+    for i, c in enumerate(content.get("cards", [])):
+        if c.get("index") == idx:
+            c["type"] = new_type
+            for k, v in _TYPE_DEFAULTS[new_type].items():
+                if k not in c:
+                    c[k] = v
+            content["cards"][i] = c
+            break
     _save_content(sid, content)
     return jsonify({"ok": True})
 

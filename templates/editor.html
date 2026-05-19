@@ -197,7 +197,7 @@
 
     /* ── Bottom add row ── */
     .add-card-row {
-      display: flex; gap: 10px; justify-content: center; padding: 8px 0 4px;
+      display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; padding: 8px 0 4px;
     }
     .add-card-row .btn-white {
       border: 1.5px dashed #ddd; color: #aaa;
@@ -206,6 +206,122 @@
 
     .sortable-ghost { opacity: 0.25; }
     .sortable-chosen { box-shadow: 0 6px 24px rgba(0,0,0,0.14); }
+
+    /* ── Highlight toolbar (sticky below topbar) ── */
+    .emph-toolbar {
+      position: sticky; top: 60px; z-index: 150;
+      background: #fff8f1; border-bottom: 1px solid #f0d8c0;
+      padding: 8px 24px; display: flex; align-items: center; gap: 10px;
+      font-size: 12px; color: #888;
+    }
+    .emph-toolbar .label { font-weight: 700; color: #C4622D; margin-right: 4px; }
+    .emph-toolbar input[type=color] {
+      width: 32px; height: 26px; border: 1.5px solid #e8e8e8; border-radius: 5px;
+      padding: 2px; cursor: pointer; background: none;
+    }
+    .emph-toolbar select {
+      border: 1.5px solid #e8e8e8; border-radius: 6px;
+      padding: 4px 8px; font-size: 12px; font-family: inherit; background: #fff;
+    }
+    .emph-toolbar .btn-emph {
+      background: #C4622D; color: #fff; border: none; border-radius: 6px;
+      padding: 5px 12px; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .emph-toolbar .btn-emph:hover { background: #B05225; }
+    .emph-toolbar .btn-clear {
+      background: #fff; color: #888; border: 1.5px solid #e0e0e0; border-radius: 6px;
+      padding: 4px 10px; font-size: 12px; cursor: pointer;
+    }
+    .emph-toolbar .btn-clear:hover { background: #f5f5f5; }
+    .emph-toolbar .focused-info { margin-left: auto; font-size: 11px; color: #bbb; }
+    .emph-toolbar .focused-info.active { color: #C4622D; font-weight: 700; }
+
+    /* Currently focused field highlight */
+    .edit-col textarea:focus, .edit-col input[data-field]:focus {
+      border-color: #C4622D !important;
+      box-shadow: 0 0 0 3px rgba(196,98,45,0.15);
+    }
+
+    /* ── Per-card region color panel ── */
+    .region-panel {
+      margin-top: 6px; border-top: 1px solid #f0f0f0; padding-top: 8px;
+    }
+    .region-panel summary {
+      cursor: pointer; font-size: 11px; font-weight: 700; color: #888;
+      padding: 4px 0; user-select: none; list-style: none;
+    }
+    .region-panel summary::-webkit-details-marker { display: none; }
+    .region-panel summary::before { content: '▶ '; font-size: 9px; color: #ccc; }
+    .region-panel[open] summary::before { content: '▼ '; }
+    .region-panel summary:hover { color: #C4622D; }
+
+    .rc-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 6px 12px;
+      padding: 8px 0;
+    }
+    .rc-row { display: flex; align-items: center; gap: 6px; }
+    .rc-row input[type=checkbox] {
+      width: 14px; height: 14px; cursor: pointer; accent-color: #C4622D;
+    }
+    .rc-row label {
+      flex: 1; font-size: 11px; color: #777; cursor: pointer;
+    }
+    .rc-row input[type=color] {
+      width: 28px; height: 22px; border: 1px solid #e0e0e0; border-radius: 4px;
+      padding: 1px; cursor: pointer; background: none;
+    }
+
+    .grad-section {
+      margin-top: 6px; padding: 8px; background: #fafafa;
+      border-radius: 7px; font-size: 11px;
+    }
+    .grad-toggle { display: flex; align-items: center; gap: 6px; cursor: pointer; }
+    .grad-toggle input { width: 14px; height: 14px; accent-color: #C4622D; }
+    .grad-controls {
+      display: grid; grid-template-columns: auto auto 1fr; gap: 6px 10px;
+      align-items: center; margin-top: 8px; padding-top: 8px; border-top: 1px dashed #ddd;
+    }
+    .grad-controls label { font-size: 10px; color: #999; }
+    .grad-controls input[type=color] {
+      width: 32px; height: 22px; border: 1px solid #e0e0e0; border-radius: 4px;
+      padding: 1px; cursor: pointer; background: none;
+    }
+    .grad-controls input[type=range] {
+      accent-color: #C4622D; cursor: pointer;
+    }
+    .grad-controls .angle-val { font-size: 11px; color: #C4622D; font-weight: 700; min-width: 36px; }
+
+    /* ── Image upload ── */
+    .img-upload-row {
+      display: flex; align-items: center; gap: 10px;
+      padding: 8px 0; border-top: 1px solid #f0f0f0; margin-top: 4px;
+    }
+    .img-preview {
+      width: 60px; height: 60px; border-radius: 8px; object-fit: cover;
+      border: 1.5px solid #e8e8e8; background: #f5f5f5; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 22px; color: #ccc; overflow: hidden;
+    }
+    .img-preview img { width: 100%; height: 100%; object-fit: cover; }
+    .img-upload-btn {
+      flex: 1; border: 1.5px dashed #ddd; border-radius: 7px;
+      padding: 8px 12px; font-size: 12px; color: #aaa;
+      background: #fafafa; cursor: pointer; text-align: center;
+      font-family: inherit;
+    }
+    .img-upload-btn:hover { border-color: #C4622D; color: #C4622D; background: #fff8f6; }
+    .img-upload-input { display: none; }
+
+    /* ── Card type selector ── */
+    .type-select {
+      border: 1.5px solid #e0e0e0; border-radius: 20px;
+      padding: 3px 10px; font-size: 11px; font-weight: 700;
+      font-family: inherit; background: #f5f5f5; color: #555;
+      cursor: pointer; letter-spacing: 0.3px;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .type-select:hover { border-color: #C4622D; background: #fff8f6; color: #C4622D; }
+    .type-select:focus { outline: none; border-color: #C4622D; }
   </style>
 </head>
 <body>
@@ -217,10 +333,36 @@
     {% if png_paths %}
     <a href="/download/{{ sid }}"><button class="btn btn-white">ZIP 다운로드</button></a>
     {% endif %}
+    <a href="/download_pptx/{{ sid }}"><button class="btn btn-white">PPTX (이미지)</button></a>
+    <a href="/download_pptx_edit/{{ sid }}"><button class="btn btn-white">PPTX (편집용)</button></a>
     <form method="post" action="/render/{{ sid }}" style="display:inline" id="renderForm">
       <button type="submit" class="btn btn-primary" id="renderBtn">이미지 생성</button>
     </form>
   </div>
+</div>
+
+<div class="emph-toolbar">
+  <span class="label">✨ 텍스트 강조:</span>
+  <span>색</span>
+  <input type="color" id="emph-color" value="#FF6600">
+  <span>크기</span>
+  <select id="emph-size">
+    <option value="1">기본</option>
+    <option value="1.2">살짝 크게 (1.2×)</option>
+    <option value="1.5" selected>크게 (1.5×)</option>
+    <option value="2">매우 크게 (2×)</option>
+    <option value="0.85">작게 (0.85×)</option>
+  </select>
+  <span>굵기</span>
+  <select id="emph-weight">
+    <option value="">유지</option>
+    <option value="400">보통</option>
+    <option value="700" selected>굵게</option>
+    <option value="900">매우 굵게</option>
+  </select>
+  <button class="btn-emph" onclick="applyEmphasis()">강조 적용</button>
+  <button class="btn-clear" onclick="clearEmphasis()">선택 강조 제거</button>
+  <span class="focused-info" id="focused-info">먼저 텍스트 영역을 클릭하세요</span>
 </div>
 
 <div class="layout">
@@ -233,6 +375,7 @@
       <div class="form-group">
         <label>스타일</label>
         <select id="sel-style" onchange="onStyleChange()">
+          <option value="style_e" {% if content.style == 'style_e' %}selected{% endif %}>포토 카드뉴스</option>
           <option value="style_b" {% if content.style == 'style_b' %}selected{% endif %}>미니멀 웜톤</option>
           <option value="style_c" {% if content.style == 'style_c' %}selected{% endif %}>에디토리얼</option>
           <option value="style_a" {% if content.style == 'style_a' %}selected{% endif %}>다크 오버레이</option>
@@ -297,8 +440,19 @@
     <div>
       <div class="section-title">카드 추가</div>
       <div class="add-btns">
-        <button class="btn btn-white" onclick="addCard('tip')">+ Tip 카드</button>
-        <button class="btn btn-white" onclick="addCard('comparison')">+ 비교 카드</button>
+        {% if content.style == 'style_e' %}
+        {% for t, lbl in [
+          ('text_cover','텍스트 커버'),('photo_cover','포토 커버'),
+          ('photo_content','사진+내용'),('photo_dual','사진 2장'),
+          ('photo_mixed','혼합 레이아웃'),('cta','CTA')
+        ] %}
+        <button class="btn btn-white" onclick="addCard('{{ t }}')">+ {{ lbl }}</button>
+        {% endfor %}
+        {% else %}
+        {% for t, lbl in [('cover','커버'),('tip','팁'),('comparison','비교'),('cta','CTA')] %}
+        <button class="btn btn-white" onclick="addCard('{{ t }}')">+ {{ lbl }}</button>
+        {% endfor %}
+        {% endif %}
       </div>
     </div>
 
@@ -328,7 +482,22 @@
       <div class="card-panel-header">
         <span class="drag-handle" title="드래그하여 순서 변경">⠿</span>
         <span class="card-num">{{ loop.index }} / {{ content.total }}</span>
-        <span class="type-badge {{ card.type }}">{{ card.type }}</span>
+        <select class="type-select" onchange="changeCardType({{ card.index }}, this.value)"
+          title="카드 타입 변경 (기존 내용 보존)">
+          {% if content.style == 'style_e' %}
+            {% for t, lbl in [
+              ('text_cover','텍스트 커버'),('photo_cover','포토 커버'),
+              ('photo_content','사진+내용'),('photo_dual','사진 2장'),
+              ('photo_mixed','혼합 레이아웃'),('cta','CTA')
+            ] %}
+            <option value="{{ t }}" {% if card.type == t %}selected{% endif %}>{{ lbl }}</option>
+            {% endfor %}
+          {% else %}
+            {% for t, lbl in [('cover','커버'),('tip','팁'),('comparison','비교'),('cta','CTA')] %}
+            <option value="{{ t }}" {% if card.type == t %}selected{% endif %}>{{ lbl }}</option>
+            {% endfor %}
+          {% endif %}
+        </select>
         <div class="header-spacer"></div>
         <button class="btn btn-danger"
           onclick="deleteCard({{ card.index }})"
@@ -451,6 +620,188 @@
             <input data-field="teaser" data-idx="{{ card.index }}"
               value="{{ card.teaser or '' }}" oninput="onFieldChange({{ card.index }})">
           </div>
+          {% elif card.type == 'photo_cover' %}
+          <div class="fields-row">
+            <div class="field-group">
+              <label>태그</label>
+              <input data-field="tag" data-idx="{{ card.index }}"
+                value="{{ card.tag or '' }}" placeholder="TREND"
+                oninput="onFieldChange({{ card.index }})">
+            </div>
+            <div class="field-group">
+              <label>강조 단어</label>
+              <input data-field="accent" data-idx="{{ card.index }}"
+                value="{{ card.accent or '' }}" placeholder="제목 속 단어"
+                oninput="onFieldChange({{ card.index }})">
+            </div>
+          </div>
+          <div class="field-group">
+            <label>제목</label>
+            <textarea data-field="title" data-idx="{{ card.index }}"
+              rows="2" oninput="onFieldChange({{ card.index }})">{{ card.title or '' }}</textarea>
+          </div>
+          <div class="field-group">
+            <label>부제목</label>
+            <textarea data-field="subtitle" data-idx="{{ card.index }}"
+              rows="2" oninput="onFieldChange({{ card.index }})">{{ card.subtitle or '' }}</textarea>
+          </div>
+          <div class="field-group">
+            <label>출처 (선택)</label>
+            <input data-field="source" data-idx="{{ card.index }}"
+              value="{{ card.source or '' }}" placeholder="예: @출처계정"
+              oninput="onFieldChange({{ card.index }})">
+          </div>
+
+          {% elif card.type == 'photo_content' %}
+          <div class="fields-row">
+            <div class="field-group">
+              <label>태그</label>
+              <input data-field="tag" data-idx="{{ card.index }}"
+                value="{{ card.tag or 'TREND' }}" placeholder="TREND"
+                oninput="onFieldChange({{ card.index }})">
+            </div>
+            <div class="field-group">
+              <label>강조 단어</label>
+              <input data-field="accent" data-idx="{{ card.index }}"
+                value="{{ card.accent or '' }}"
+                oninput="onFieldChange({{ card.index }})">
+            </div>
+          </div>
+          <div class="field-group">
+            <label>제목</label>
+            <textarea data-field="title" data-idx="{{ card.index }}"
+              rows="2" oninput="onFieldChange({{ card.index }})">{{ card.title or '' }}</textarea>
+          </div>
+          <div class="field-group">
+            <label>본문</label>
+            <textarea data-field="body_text" data-idx="{{ card.index }}"
+              rows="4" oninput="onFieldChange({{ card.index }})">{{ card.body_text or '' }}</textarea>
+          </div>
+          <div class="field-group">
+            <label>출처 (선택)</label>
+            <input data-field="source" data-idx="{{ card.index }}"
+              value="{{ card.source or '' }}" placeholder="예: @출처계정"
+              oninput="onFieldChange({{ card.index }})">
+          </div>
+
+          {% elif card.type == 'text_cover' %}
+          <div class="fields-row">
+            <div class="field-group">
+              <label>태그</label>
+              <input data-field="tag" data-idx="{{ card.index }}"
+                value="{{ card.tag or '' }}" placeholder="TREND"
+                oninput="onFieldChange({{ card.index }})">
+            </div>
+            <div class="field-group">
+              <label>강조 단어</label>
+              <input data-field="accent" data-idx="{{ card.index }}"
+                value="{{ card.accent or '' }}" placeholder="제목 속 단어"
+                oninput="onFieldChange({{ card.index }})">
+            </div>
+          </div>
+          <div class="field-group">
+            <label>우측 상단 보조 텍스트</label>
+            <textarea data-field="top_subtitle" data-idx="{{ card.index }}"
+              rows="2" oninput="onFieldChange({{ card.index }})">{{ card.top_subtitle or '' }}</textarea>
+          </div>
+          <div class="field-group">
+            <label>강조 레이블 (하단 빨간 태그)</label>
+            <input data-field="highlight_label" data-idx="{{ card.index }}"
+              value="{{ card.highlight_label or '' }}" placeholder="예: 지금 바로 시작!"
+              oninput="onFieldChange({{ card.index }})">
+          </div>
+          <div class="field-group">
+            <label>제목</label>
+            <textarea data-field="title" data-idx="{{ card.index }}"
+              rows="2" oninput="onFieldChange({{ card.index }})">{{ card.title or '' }}</textarea>
+          </div>
+          <div class="field-group">
+            <label>부제목</label>
+            <textarea data-field="subtitle" data-idx="{{ card.index }}"
+              rows="2" oninput="onFieldChange({{ card.index }})">{{ card.subtitle or '' }}</textarea>
+          </div>
+          <div class="field-group">
+            <label>출처 (선택)</label>
+            <input data-field="source" data-idx="{{ card.index }}"
+              value="{{ card.source or '' }}" oninput="onFieldChange({{ card.index }})">
+          </div>
+
+          {% elif card.type == 'photo_dual' %}
+          <div class="fields-row">
+            <div class="field-group">
+              <label>태그</label>
+              <input data-field="tag" data-idx="{{ card.index }}"
+                value="{{ card.tag or 'INSIGHT' }}" placeholder="INSIGHT"
+                oninput="onFieldChange({{ card.index }})">
+            </div>
+            <div class="field-group">
+              <label>강조 단어</label>
+              <input data-field="accent" data-idx="{{ card.index }}"
+                value="{{ card.accent or '' }}"
+                oninput="onFieldChange({{ card.index }})">
+            </div>
+          </div>
+          <div class="field-group">
+            <label>제목</label>
+            <textarea data-field="title" data-idx="{{ card.index }}"
+              rows="2" oninput="onFieldChange({{ card.index }})">{{ card.title or '' }}</textarea>
+          </div>
+          <div class="fields-row">
+            <div class="field-group" style="max-width:60px">
+              <label>이모지</label>
+              <input data-field="insight_emoji" data-idx="{{ card.index }}"
+                value="{{ card.insight_emoji or '💡' }}"
+                oninput="onFieldChange({{ card.index }})">
+            </div>
+            <div class="field-group">
+              <label>인사이트 레이블</label>
+              <input data-field="insight_label" data-idx="{{ card.index }}"
+                value="{{ card.insight_label or '' }}" placeholder="예: 핵심 인사이트"
+                oninput="onFieldChange({{ card.index }})">
+            </div>
+          </div>
+          <div class="field-group">
+            <label>본문</label>
+            <textarea data-field="body_text" data-idx="{{ card.index }}"
+              rows="3" oninput="onFieldChange({{ card.index }})">{{ card.body_text or '' }}</textarea>
+          </div>
+          <div class="field-group">
+            <label>출처 (선택)</label>
+            <input data-field="source" data-idx="{{ card.index }}"
+              value="{{ card.source or '' }}" oninput="onFieldChange({{ card.index }})">
+          </div>
+
+          {% elif card.type == 'photo_mixed' %}
+          <div class="fields-row">
+            <div class="field-group">
+              <label>태그</label>
+              <input data-field="tag" data-idx="{{ card.index }}"
+                value="{{ card.tag or 'POINT' }}" placeholder="POINT"
+                oninput="onFieldChange({{ card.index }})">
+            </div>
+            <div class="field-group">
+              <label>강조 단어</label>
+              <input data-field="accent" data-idx="{{ card.index }}"
+                value="{{ card.accent or '' }}"
+                oninput="onFieldChange({{ card.index }})">
+            </div>
+          </div>
+          <div class="field-group">
+            <label>제목</label>
+            <textarea data-field="title" data-idx="{{ card.index }}"
+              rows="2" oninput="onFieldChange({{ card.index }})">{{ card.title or '' }}</textarea>
+          </div>
+          <div class="field-group">
+            <label>설명</label>
+            <textarea data-field="body_text" data-idx="{{ card.index }}"
+              rows="3" oninput="onFieldChange({{ card.index }})">{{ card.body_text or '' }}</textarea>
+          </div>
+          <div class="field-group">
+            <label>출처 (선택)</label>
+            <input data-field="source" data-idx="{{ card.index }}"
+              value="{{ card.source or '' }}" oninput="onFieldChange({{ card.index }})">
+          </div>
+
           {% elif card.type == 'cta' %}
           <div class="field-group">
             <label>제목 (마지막 CTA 카드)</label>
@@ -459,16 +810,49 @@
             <div class="field-hint">줄바꿈: \n 또는 실제 줄바꿈</div>
           </div>
           <div class="field-group">
-            <label>본문 설명</label>
-            <textarea data-field="cta_body" data-idx="{{ card.index }}"
-              rows="2" oninput="onFieldChange({{ card.index }})">{{ card.cta_body or '' }}</textarea>
+            <label>부제목</label>
+            <textarea data-field="subtitle" data-idx="{{ card.index }}"
+              rows="2" oninput="onFieldChange({{ card.index }})">{{ card.subtitle or '' }}</textarea>
           </div>
           <div class="field-group">
-            <label>댓글 키워드 (선택 — 비우면 숨김)</label>
-            <input data-field="cta_keyword" data-idx="{{ card.index }}"
-              value="{{ card.cta_keyword or '' }}"
-              placeholder="예: AI팁 → 댓글로 남겨주세요 박스 표시"
+            <label>CTA 버튼 문구</label>
+            <input data-field="cta_text" data-idx="{{ card.index }}"
+              value="{{ card.cta_text or '팔로우 & 저장' }}"
               oninput="onFieldChange({{ card.index }})">
+          </div>
+          <div class="field-group">
+            <label>태그</label>
+            <input data-field="tag" data-idx="{{ card.index }}"
+              value="{{ card.tag or 'FOLLOW' }}"
+              oninput="onFieldChange({{ card.index }})">
+          </div>
+          {% endif %}
+
+          <!-- 이미지 업로드 -->
+          <div class="img-upload-row">
+            <div class="img-preview" id="img-preview-{{ card.index }}">
+              {% if card.image_url %}
+              <img src="{{ card.image_url }}" alt="">
+              {% else %}📷{% endif %}
+            </div>
+            <button class="img-upload-btn" onclick="document.getElementById('img-file-{{ card.index }}').click()">
+              {% if card.type in ('photo_dual', 'photo_mixed') %}사진1 (메인){% elif card.image_url %}사진 변경{% else %}+ 사진 업로드 (선택){% endif %}
+            </button>
+            <input type="file" class="img-upload-input" id="img-file-{{ card.index }}"
+              accept="image/*" onchange="uploadImage(this, {{ card.index }}, 1)">
+          </div>
+          {% if card.type in ('photo_dual', 'photo_mixed') %}
+          <div class="img-upload-row">
+            <div class="img-preview" id="img-preview2-{{ card.index }}">
+              {% if card.image_url2 %}
+              <img src="{{ card.image_url2 }}" alt="">
+              {% else %}📷{% endif %}
+            </div>
+            <button class="img-upload-btn" onclick="document.getElementById('img-file2-{{ card.index }}').click()">
+              {% if card.type == 'photo_mixed' %}사진2 (작은 오버레이){% else %}사진2 (우측){% endif %}
+            </button>
+            <input type="file" class="img-upload-input" id="img-file2-{{ card.index }}"
+              accept="image/*" onchange="uploadImage(this, {{ card.index }}, 2)">
           </div>
           {% endif %}
 
@@ -497,6 +881,59 @@
             </div>
           </div>
 
+          <!-- 카드별 색상 세부조정 -->
+          {% set rc = card.region_colors or {} %}
+          {% set bg = card.bg_gradient or {} %}
+          <details class="region-panel" {% if rc or bg %}open{% endif %}>
+            <summary>🎨 색상 세부조정 (이 카드만)</summary>
+            <div class="rc-grid">
+              {% for key, label, dflt in [
+                  ('title', '제목', '#1A1A1A'),
+                  ('body',  '본문', '#555555'),
+                  ('accent','강조', '#C4622D'),
+                  ('bg',    '배경', '#FFFFFF'),
+                  ('bar',   '바 배경', '#1A1A1A'),
+                  ('bar_text','바 글자', '#FFFFFF')
+              ] %}
+              <div class="rc-row">
+                <input type="checkbox" data-rc-en="{{ key }}" data-idx="{{ card.index }}"
+                  {% if rc.get(key) %}checked{% endif %}
+                  onchange="onRcChange({{ card.index }})">
+                <label>{{ label }}</label>
+                <input type="color" data-rc="{{ key }}" data-idx="{{ card.index }}"
+                  value="{{ rc.get(key) or dflt }}"
+                  onchange="onRcChange({{ card.index }})">
+              </div>
+              {% endfor %}
+            </div>
+
+            <div class="grad-section">
+              <label class="grad-toggle">
+                <input type="checkbox" data-bg-en data-idx="{{ card.index }}"
+                  {% if bg.get('from') and bg.get('to') %}checked{% endif %}
+                  onchange="onRcChange({{ card.index }})">
+                배경 그라데이션 사용
+              </label>
+              <div class="grad-controls">
+                <label>시작</label>
+                <input type="color" data-bg="from" data-idx="{{ card.index }}"
+                  value="{{ bg.get('from') or '#F4EFE6' }}"
+                  onchange="onRcChange({{ card.index }})">
+                <span></span>
+                <label>끝</label>
+                <input type="color" data-bg="to" data-idx="{{ card.index }}"
+                  value="{{ bg.get('to') or '#FFFFFF' }}"
+                  onchange="onRcChange({{ card.index }})">
+                <span></span>
+                <label>각도</label>
+                <input type="range" data-bg="angle" data-idx="{{ card.index }}"
+                  min="0" max="360" step="15" value="{{ bg.get('angle') or 135 }}"
+                  oninput="document.getElementById('grad-angle-{{ card.index }}').textContent=this.value+'°'; onRcChange({{ card.index }})">
+                <span class="angle-val" id="grad-angle-{{ card.index }}">{{ bg.get('angle') or 135 }}°</span>
+              </div>
+            </div>
+          </details>
+
         </div><!-- /.edit-col -->
       </div><!-- /.card-panel-body -->
     </div><!-- /.card-panel -->
@@ -505,8 +942,19 @@
     </div><!-- /#cards-list -->
 
     <div class="add-card-row">
-      <button class="btn btn-white" onclick="addCard('tip')">+ Tip 카드 추가</button>
-      <button class="btn btn-white" onclick="addCard('comparison')">+ 비교 카드 추가</button>
+      {% if content.style == 'style_e' %}
+      {% for t, lbl in [
+        ('text_cover','텍스트 커버'),('photo_cover','포토 커버'),
+        ('photo_content','사진+내용'),('photo_dual','사진 2장'),
+        ('photo_mixed','혼합 레이아웃'),('cta','CTA')
+      ] %}
+      <button class="btn btn-white" onclick="addCard('{{ t }}')">+ {{ lbl }}</button>
+      {% endfor %}
+      {% else %}
+      {% for t, lbl in [('cover','커버'),('tip','팁'),('comparison','비교'),('cta','CTA')] %}
+      <button class="btn btn-white" onclick="addCard('{{ t }}')">+ {{ lbl }}</button>
+      {% endfor %}
+      {% endif %}
     </div>
   </div><!-- /.main-area -->
 
@@ -517,7 +965,8 @@ const SID = "{{ sid }}";
 const DEFAULT_COLORS = {
   "style_b": {"accent": "#C4622D", "bg": "#F4EFE6", "bar": "#2D1A0E"},
   "style_c": {"accent": "#4A7EFF", "bg": "#FFFFFF",  "bar": "#1A1A1A"},
-  "style_a": {"accent": "#FF9500", "bg": "#1a1a2e",  "bar": "#0f3460"}
+  "style_a": {"accent": "#FF9500", "bg": "#1a1a2e",  "bar": "#0f3460"},
+  "style_e": {"accent": "#FF3B3B", "bg": "#FFFFFF",  "bar": "#111111"}
 };
 
 function debounce(fn, ms) {
@@ -555,7 +1004,112 @@ function getCardData(idx) {
     data.font_sizes = {};
     fsEls.forEach(el => { data.font_sizes[el.dataset.fs] = parseFloat(el.value); });
   }
+
+  // 카드별 region 색상 (체크박스 켜진 것만)
+  const rc = {};
+  document.querySelectorAll(`[data-idx="${idx}"][data-rc-en]`).forEach(cb => {
+    if (cb.checked) {
+      const key = cb.dataset.rcEn;
+      const picker = document.querySelector(`[data-idx="${idx}"][data-rc="${key}"]`);
+      if (picker) rc[key] = picker.value;
+    }
+  });
+  data.region_colors = rc;  // empty object means clear
+
+  // 배경 그라데이션
+  const bgEn = document.querySelector(`[data-idx="${idx}"][data-bg-en]`);
+  if (bgEn && bgEn.checked) {
+    const fromEl = document.querySelector(`[data-idx="${idx}"][data-bg="from"]`);
+    const toEl = document.querySelector(`[data-idx="${idx}"][data-bg="to"]`);
+    const angleEl = document.querySelector(`[data-idx="${idx}"][data-bg="angle"]`);
+    data.bg_gradient = {
+      from: fromEl?.value || '#000000',
+      to: toEl?.value || '#FFFFFF',
+      angle: parseInt(angleEl?.value || '135', 10),
+    };
+  } else {
+    data.bg_gradient = {};
+  }
+
   return data;
+}
+
+const _rcSaveTimers = {};
+function onRcChange(idx) {
+  clearTimeout(_rcSaveTimers[idx]);
+  _rcSaveTimers[idx] = setTimeout(() => saveCard(idx), 400);
+}
+
+// ── Inline highlight (선택 영역에 <span style="..."> 적용) ──
+let _lastFocusedField = null;
+let _lastFocusedIdx = null;
+document.addEventListener('focusin', (e) => {
+  const el = e.target;
+  if (el.matches('.edit-col textarea[data-field], .edit-col input[data-field]')) {
+    _lastFocusedField = el;
+    _lastFocusedIdx = +el.dataset.idx;
+    const info = document.getElementById('focused-info');
+    if (info) {
+      info.classList.add('active');
+      info.textContent = `▶ ${el.dataset.field} (카드 ${_lastFocusedIdx}) 선택됨`;
+    }
+  }
+});
+
+function _wrapSelectionWith(el, color, size, weight) {
+  const start = el.selectionStart;
+  const end = el.selectionEnd;
+  if (start === end) {
+    alert('먼저 강조할 텍스트를 드래그해서 선택하세요');
+    return;
+  }
+  const before = el.value.slice(0, start);
+  const selected = el.value.slice(start, end);
+  const after = el.value.slice(end);
+  const styles = [];
+  if (color) styles.push(`color:${color}`);
+  if (size && size !== '1') styles.push(`font-size:${size}em`);
+  if (weight) styles.push(`font-weight:${weight}`);
+  if (!styles.length) return;
+  const wrapped = `<span style="${styles.join(';')}">${selected}</span>`;
+  el.value = before + wrapped + after;
+  el.selectionStart = el.selectionEnd = before.length + wrapped.length;
+  el.focus();
+  if (el.dataset.idx) onFieldChange(+el.dataset.idx);
+}
+
+function _stripSelectionSpans(el) {
+  const start = el.selectionStart;
+  const end = el.selectionEnd;
+  if (start === end) {
+    alert('먼저 강조 제거할 텍스트를 드래그해서 선택하세요');
+    return;
+  }
+  const before = el.value.slice(0, start);
+  let selected = el.value.slice(start, end);
+  const after = el.value.slice(end);
+  selected = selected.replace(/<\/?span[^>]*>/g, '');
+  el.value = before + selected + after;
+  el.selectionStart = before.length;
+  el.selectionEnd = before.length + selected.length;
+  el.focus();
+  if (el.dataset.idx) onFieldChange(+el.dataset.idx);
+}
+
+function applyEmphasis() {
+  if (!_lastFocusedField) {
+    alert('먼저 텍스트 영역을 클릭한 다음, 강조할 단어를 드래그해서 선택하세요');
+    return;
+  }
+  const color = document.getElementById('emph-color').value;
+  const size = document.getElementById('emph-size').value;
+  const weight = document.getElementById('emph-weight').value;
+  _wrapSelectionWith(_lastFocusedField, color, size, weight);
+}
+
+function clearEmphasis() {
+  if (!_lastFocusedField) return;
+  _stripSelectionSpans(_lastFocusedField);
 }
 
 const _fsSaveTimers = {};
@@ -673,6 +1227,38 @@ async function saveFontSettings() {
   document.querySelectorAll('#cards-list .card-panel[data-idx]').forEach(el => loadPreview(+el.dataset.idx));
 }
 const debouncedSaveFontSettings = debounce(saveFontSettings, 500);
+
+async function uploadImage(input, idx, slot) {
+  if (!input.files || !input.files[0]) return;
+  const file = input.files[0];
+  const formData = new FormData();
+  formData.append('image', file);
+  if (slot === 2) formData.append('slot', '2');
+  setStatus(idx, 'saving', '사진 업로드 중...');
+  try {
+    const r = await fetch(`/api/upload_image/${SID}/${idx}`, { method: 'POST', body: formData });
+    const data = await r.json();
+    if (data.ok) {
+      const previewId = slot === 2 ? `img-preview2-${idx}` : `img-preview-${idx}`;
+      const preview = document.getElementById(previewId);
+      if (preview) preview.innerHTML = `<img src="${data.image_url}?t=${Date.now()}" alt="">`;
+      setStatus(idx, 'saved', '✓ 사진 저장됨');
+      setTimeout(() => setStatus(idx, '', ''), 2500);
+      loadPreview(idx);
+    }
+  } catch {
+    setStatus(idx, '', '사진 업로드 실패');
+  }
+}
+
+async function changeCardType(idx, newType) {
+  const r = await fetch(`/api/change_type/${SID}/${idx}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ type: newType })
+  });
+  if (r.ok) location.reload();
+}
 
 async function addCard(type) {
   const r = await fetch(`/api/add_card/${SID}`, {

@@ -1,0 +1,89 @@
+﻿<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <link href="{{ font_link }}" rel="stylesheet">
+  <style>
+    :root {
+      --color-accent: {{ colors.accent }};
+      --fs: {{ font_scale }};
+      --fs-h: {{ fs_h }};
+      --fs-b: {{ fs_b }};
+      --fs-s: {{ fs_s }};
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { width: 1080px; height: 1350px; overflow: hidden; }
+    .card {
+      width: 1080px; height: 1350px;
+      background: #fff;
+      font-family: {{ font_css }};
+      display: flex; flex-direction: column;
+      position: relative;
+    }
+    .top-section {
+      display: flex; justify-content: space-between; align-items: flex-start;
+      padding: 72px 72px 0;
+    }
+    .tag {
+      background: var(--color-accent); color: #fff;
+      font-size: calc(26px * var(--fs) * var(--fs-s)); font-weight: 700;
+      padding: 10px 28px; border-radius: 40px; letter-spacing: 1px;
+    }
+    .top-subtitle {
+      font-size: calc(30px * var(--fs) * var(--fs-b)); color: #888;
+      line-height: 1.55; text-align: right; max-width: 420px;
+      white-space: pre-line; font-weight: 400;
+    }
+    .spacer { flex: 1; }
+    .bottom-section {
+      padding: 0 72px 80px;
+      display: flex; flex-direction: column; gap: 28px;
+    }
+    .highlight-label {
+      display: inline-flex; align-items: center;
+      background: var(--color-accent); color: #fff;
+      font-size: calc(28px * var(--fs) * var(--fs-s)); font-weight: 700;
+      padding: 10px 28px; border-radius: 10px; letter-spacing: 0.5px;
+      align-self: flex-start;
+    }
+    .title {
+      font-size: calc(96px * var(--fs) * var(--fs-h)); font-weight: 900;
+      line-height: 1.1; color: #111; letter-spacing: -3px;
+      white-space: pre-line;
+    }
+    .accent { color: var(--color-accent); }
+    .subtitle {
+      font-size: calc(36px * var(--fs) * var(--fs-b)); color: #666;
+      line-height: 1.6; white-space: pre-line; font-weight: 400;
+    }
+    .footer {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 28px 72px;
+      border-top: 1.5px solid #f0f0f0;
+      position: absolute; bottom: 0; left: 0; right: 0;
+    }
+    .source { font-size: calc(22px * var(--fs) * var(--fs-s)); color: #ccc; }
+    .account { font-size: calc(22px * var(--fs) * var(--fs-s)); color: #bbb; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="top-section">
+      {% if card.tag %}<span class="tag">{{ card.tag }}</span>{% endif %}
+      {% if card.top_subtitle %}<div class="top-subtitle">{{ card.top_subtitle }}</div>{% endif %}
+    </div>
+    <div class="spacer"></div>
+    <div class="bottom-section">
+      {% if card.highlight_label %}
+      <span class="highlight-label">{{ card.highlight_label }}</span>
+      {% endif %}
+      <div class="title">{{ title_html | safe }}</div>
+      {% if card.subtitle %}<div class="subtitle">{{ card.subtitle }}</div>{% endif %}
+    </div>
+    <div class="footer">
+      <span class="source">{% if card.source %}출처 · {{ card.source }}{% endif %}</span>
+      <span class="account">{{ account }}</span>
+    </div>
+  </div>
+</body>
+</html>

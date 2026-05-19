@@ -14,6 +14,80 @@ except ImportError:
 
 MODEL = "gemini-2.5-flash"
 
+def _build_schema_e(tl: int) -> str:
+    """style_e (포토 카드뉴스) 전용 스키마. 6가지 카드 타입 모두 포함."""
+    sub_lo,  sub_hi  = int(tl * 0.4), int(tl * 0.7)
+    body_lo, body_hi = int(tl * 0.8), int(tl * 1.2)
+    desc_lo, desc_hi = int(tl * 0.5), int(tl * 0.8)
+    return f"""
+{{
+  "style": "style_e",
+  "account": "@계정명",
+  "total": 숫자,
+  "cards": [
+    {{
+      "index": 1,
+      "type": "text_cover",
+      "tag": "카테고리 태그 (8자 이내, 예: TREND / AI활용)",
+      "top_subtitle": "우측 상단 보조 텍스트 ({sub_lo}~{sub_hi}자, 짧은 소개 문구)",
+      "highlight_label": "강조 레이블 (6~12자, 예: 지금 바로 시작!)",
+      "title": "메인 제목 (10~20자, \\\\n으로 줄바꿈, 임팩트 있게)",
+      "accent": "강조 단어 (title 안에 포함된 단어 하나)",
+      "subtitle": "부제목 ({sub_lo}~{sub_hi}자)",
+      "source": "출처 (선택, 없으면 빈 문자열)"
+    }},
+    {{
+      "index": 2,
+      "type": "photo_content",
+      "tag": "TREND",
+      "title": "소제목 (10~18자)",
+      "accent": "강조 단어",
+      "body_text": "본문 ({body_lo}~{body_hi}자, 구체적이고 읽기 쉽게, 줄바꿈 \\\\n 활용)",
+      "source": "출처 (선택)"
+    }},
+    {{
+      "index": 3,
+      "type": "photo_dual",
+      "tag": "INSIGHT",
+      "title": "소제목 (10~18자)",
+      "accent": "강조 단어",
+      "insight_emoji": "이모지 하나 (예: 💡 / 📌 / ✅)",
+      "insight_label": "인사이트 레이블 (6~12자)",
+      "body_text": "본문 ({body_lo}~{body_hi}자, 두 사진을 연결하는 내용)",
+      "source": "출처 (선택)"
+    }},
+    {{
+      "index": 4,
+      "type": "photo_mixed",
+      "tag": "POINT",
+      "title": "소제목 (10~18자)",
+      "accent": "강조 단어",
+      "body_text": "설명 ({desc_lo}~{desc_hi}자)",
+      "source": "출처 (선택)"
+    }},
+    {{
+      "index": 5,
+      "type": "photo_cover",
+      "tag": "카테고리 태그",
+      "title": "제목 (10~20자, \\\\n으로 줄바꿈)",
+      "accent": "강조 단어",
+      "subtitle": "부제목 ({sub_lo}~{sub_hi}자)",
+      "source": "출처 (선택)"
+    }},
+    {{
+      "index": 6,
+      "type": "cta",
+      "tag": "FOLLOW",
+      "title": "CTA 제목 (10~18자, \\\\n 가능)",
+      "accent": "강조 단어",
+      "subtitle": "부제목 ({sub_lo}~{sub_hi}자)",
+      "cta_text": "행동 유도 문구 (예: 팔로우 & 저장)"
+    }}
+  ]
+}}
+"""
+
+
 def _build_schema(tl: int) -> str:
     """tl = 본문 목표 글자수. 각 필드 범위를 비례 계산."""
     body_lo, body_hi   = int(tl * 0.8),  int(tl * 1.2)
@@ -114,7 +188,7 @@ def generate_card_content(
     if source_text:
         context_section += f"\n\n[사용자 제공 소스]\n{source_text}"
 
-    schema = _build_schema(text_length)
+    schema = _build_schema_e(text_length) if style == "style_e" else _build_schema(text_length)
     prompt = f"""인스타그램 카드뉴스를 만들어줘.
 
 주제: {topic}

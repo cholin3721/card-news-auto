@@ -1,0 +1,75 @@
+﻿<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <link href="{{ font_link }}" rel="stylesheet">
+  <style>
+    :root {
+      --color-accent: {{ colors.accent }};
+      --fs: {{ font_scale }};
+      --fs-h: {{ fs_h }};
+      --fs-b: {{ fs_b }};
+      --fs-s: {{ fs_s }};
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { width: 1080px; height: 1350px; overflow: hidden; }
+    .card {
+      width: 1080px; height: 1350px;
+      background: #111;
+      font-family: {{ font_css }};
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      position: relative;
+    }
+    .card::before {
+      content: ''; position: absolute;
+      width: 600px; height: 600px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(255,59,59,0.12) 0%, transparent 70%);
+      top: -100px; right: -100px; pointer-events: none;
+    }
+    .inner {
+      display: flex; flex-direction: column; align-items: center;
+      gap: 40px; padding: 80px; text-align: center; position: relative;
+    }
+    .tag {
+      background: var(--color-accent); color: #fff;
+      font-size: calc(24px * var(--fs) * var(--fs-s)); font-weight: 700;
+      padding: 10px 32px; border-radius: 40px; letter-spacing: 2px;
+    }
+    .title {
+      font-size: calc(84px * var(--fs) * var(--fs-h)); font-weight: 900;
+      line-height: 1.2; color: #fff; letter-spacing: -2px; white-space: pre-line;
+    }
+    .accent { color: var(--color-accent); }
+    .subtitle {
+      font-size: calc(36px * var(--fs) * var(--fs-b)); color: rgba(255,255,255,0.6);
+      line-height: 1.6; white-space: pre-line; max-width: 800px;
+    }
+    .cta-box {
+      background: var(--color-accent); border-radius: 20px;
+      padding: 36px 80px; margin-top: 16px;
+    }
+    .cta-text {
+      font-size: calc(42px * var(--fs) * var(--fs-b)); font-weight: 900; color: #fff;
+    }
+    .account {
+      position: absolute; bottom: 56px;
+      font-size: calc(26px * var(--fs) * var(--fs-s)); color: #555;
+      letter-spacing: 1px;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="inner">
+      {% if card.tag %}<span class="tag">{{ card.tag }}</span>{% endif %}
+      <div class="title">{{ title_html | safe }}</div>
+      {% if card.subtitle %}<div class="subtitle">{{ card.subtitle }}</div>{% endif %}
+      <div class="cta-box">
+        <div class="cta-text">{{ card.cta_text or "팔로우 & 저장" }}</div>
+      </div>
+    </div>
+    <span class="account">{{ account }}</span>
+  </div>
+</body>
+</html>

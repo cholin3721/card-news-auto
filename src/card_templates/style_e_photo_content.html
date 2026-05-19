@@ -1,0 +1,95 @@
+﻿<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <link href="{{ font_link }}" rel="stylesheet">
+  <style>
+    :root {
+      --color-accent: {{ colors.accent }};
+      --fs: {{ font_scale }};
+      --fs-h: {{ fs_h }};
+      --fs-b: {{ fs_b }};
+      --fs-s: {{ fs_s }};
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { width: 1080px; height: 1350px; overflow: hidden; }
+    .card {
+      width: 1080px; height: 1350px;
+      background: #fff;
+      font-family: {{ font_css }};
+      display: flex; flex-direction: column;
+    }
+    .top-bar {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 48px 72px 0;
+    }
+    .tag {
+      font-size: calc(22px * var(--fs) * var(--fs-s)); font-weight: 700;
+      color: var(--color-accent); letter-spacing: 2px; text-transform: uppercase;
+    }
+    .account {
+      font-size: calc(22px * var(--fs) * var(--fs-s)); color: #bbb;
+    }
+    .title {
+      font-size: calc(72px * var(--fs) * var(--fs-h)); font-weight: 900;
+      line-height: 1.2; color: #111; letter-spacing: -2px;
+      padding: 32px 72px 0; white-space: pre-line;
+    }
+    .accent { color: var(--color-accent); }
+    .photo-wrap {
+      margin: 36px 72px 0;
+      border-radius: 20px; overflow: hidden;
+      height: 500px; flex-shrink: 0;
+      background: #eee;
+    }
+    .photo-wrap img {
+      width: 100%; height: 100%; object-fit: cover;
+    }
+    .photo-placeholder {
+      width: 100%; height: 100%;
+      display: flex; align-items: center; justify-content: center;
+      background: #f0f0f0; color: #ccc; font-size: 32px;
+    }
+    .body {
+      flex: 1; padding: 36px 72px 0;
+      display: flex; flex-direction: column; gap: 16px;
+      overflow: hidden;
+    }
+    .body-text {
+      font-size: calc(38px * var(--fs) * var(--fs-b)); color: #444;
+      line-height: 1.65; white-space: pre-line; flex: 1;
+    }
+    .footer {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 28px 72px; border-top: 1px solid #eee; margin-top: auto;
+    }
+    .source { font-size: calc(22px * var(--fs) * var(--fs-s)); color: #ccc; }
+    .page-num { font-size: calc(22px * var(--fs) * var(--fs-s)); color: #ddd; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="top-bar">
+      <span class="tag">{{ card.tag or "TREND" }}</span>
+      <span class="account">{{ account }}</span>
+    </div>
+    <div class="title">{{ title_html | safe }}</div>
+    <div class="photo-wrap">
+      {% if card.image_url %}
+      <img src="{{ card.image_url }}" alt="">
+      {% else %}
+      <div class="photo-placeholder">📷 사진을 업로드하세요</div>
+      {% endif %}
+    </div>
+    <div class="body">
+      {% if card.body_text %}
+      <div class="body-text">{{ card.body_text }}</div>
+      {% endif %}
+    </div>
+    <div class="footer">
+      <span class="source">{% if card.source %}출처 · {{ card.source }}{% endif %}</span>
+      <span class="page-num">{{ card.index }} / {{ total }}</span>
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,91 @@
+﻿<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <link href="{{ font_link }}" rel="stylesheet">
+  <style>
+    :root {
+      --color-accent: {{ colors.accent }};
+      --fs: {{ font_scale }};
+      --fs-h: {{ fs_h }};
+      --fs-b: {{ fs_b }};
+      --fs-s: {{ fs_s }};
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { width: 1080px; height: 1350px; overflow: hidden; }
+    .card {
+      width: 1080px; height: 1350px;
+      font-family: {{ font_css }};
+      position: relative;
+      background: #111;
+    }
+    .photo {
+      position: absolute; inset: 0;
+      background-image: url('{{ card.image_url }}');
+      background-size: cover; background-position: center;
+    }
+    .overlay {
+      position: absolute; inset: 0;
+      background: linear-gradient(
+        to bottom,
+        rgba(0,0,0,0.10) 0%,
+        rgba(0,0,0,0.15) 40%,
+        rgba(0,0,0,0.75) 70%,
+        rgba(0,0,0,0.92) 100%
+      );
+    }
+    .content {
+      position: absolute; inset: 0;
+      display: flex; flex-direction: column;
+      padding: 60px 72px;
+    }
+    .top-row {
+      display: flex; justify-content: space-between; align-items: flex-start;
+    }
+    .tag {
+      background: var(--color-accent); color: #fff;
+      font-size: calc(24px * var(--fs) * var(--fs-s)); font-weight: 700;
+      padding: 8px 22px; border-radius: 40px; letter-spacing: 1px;
+    }
+    .account {
+      color: rgba(255,255,255,0.7);
+      font-size: calc(22px * var(--fs) * var(--fs-s)); font-weight: 500;
+    }
+    .spacer { flex: 1; }
+    .bottom {
+      display: flex; flex-direction: column; gap: 18px;
+    }
+    .source {
+      font-size: calc(22px * var(--fs) * var(--fs-s));
+      color: rgba(255,255,255,0.5); letter-spacing: 0.5px;
+    }
+    .title {
+      font-size: calc(88px * var(--fs) * var(--fs-h)); font-weight: 900;
+      line-height: 1.15; color: #fff; letter-spacing: -2px; white-space: pre-line;
+    }
+    .accent { color: var(--color-accent); }
+    .subtitle {
+      font-size: calc(36px * var(--fs) * var(--fs-b)); color: rgba(255,255,255,0.75);
+      line-height: 1.55; white-space: pre-line; font-weight: 400;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="photo"></div>
+    <div class="overlay"></div>
+    <div class="content">
+      <div class="top-row">
+        {% if card.tag %}<span class="tag">{{ card.tag }}</span>{% endif %}
+        <span class="account">{{ account }}</span>
+      </div>
+      <div class="spacer"></div>
+      <div class="bottom">
+        {% if card.source %}<span class="source">출처 · {{ card.source }}</span>{% endif %}
+        <div class="title">{{ title_html | safe }}</div>
+        {% if card.subtitle %}<div class="subtitle">{{ card.subtitle }}</div>{% endif %}
+      </div>
+    </div>
+  </div>
+</body>
+</html>
