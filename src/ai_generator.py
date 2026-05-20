@@ -15,77 +15,95 @@ except ImportError:
 MODEL = "gemini-2.5-flash"
 
 def _build_schema_e(tl: int) -> str:
-    """style_e (포토 카드뉴스) 전용 스키마. 6가지 카드 타입 모두 포함."""
+    """style_e 카드 타입 라이브러리. AI가 직접 기획하도록 각 타입의 용도와 필드를 설명."""
     sub_lo,  sub_hi  = int(tl * 0.4), int(tl * 0.7)
     body_lo, body_hi = int(tl * 0.8), int(tl * 1.2)
     desc_lo, desc_hi = int(tl * 0.5), int(tl * 0.8)
-    return f"""
+    return f"""## 사용 가능한 카드 타입
+
+### text_cover (텍스트 커버)
+용도: 텍스트 중심 커버. 사진 없이 강렬한 제목으로 시선을 끌 때. 정보성·트렌드 주제에 적합.
+위치: 반드시 첫 번째 카드 (photo_cover 대신 선택 가능)
+{{
+  "index": 1, "type": "text_cover",
+  "tag": "카테고리 태그 (8자 이내, 예: TREND / AI활용 / 건강)",
+  "top_subtitle": "우측 상단 보조 텍스트 ({sub_lo}~{sub_hi}자, 짧은 소개 문구)",
+  "highlight_label": "강조 레이블 (6~12자, 예: 지금 바로 시작!)",
+  "title": "메인 제목 (10~20자, \\\\n으로 줄바꿈, 임팩트 있게)",
+  "accent": "title 안의 강조 단어 하나",
+  "subtitle": "부제목 ({sub_lo}~{sub_hi}자)",
+  "source": "출처 (없으면 빈 문자열)"
+}}
+
+### photo_cover (사진 커버)
+용도: 사진 배경 커버. 비주얼이 강한 주제, 감성적·라이프스타일 톤에 적합.
+위치: 반드시 첫 번째 카드 (text_cover 대신 선택 가능)
+{{
+  "index": 1, "type": "photo_cover",
+  "tag": "카테고리 태그 (8자 이내)",
+  "title": "메인 제목 (10~20자, \\\\n으로 줄바꿈)",
+  "accent": "title 안의 강조 단어 하나",
+  "subtitle": "부제목 ({sub_lo}~{sub_hi}자)",
+  "source": "출처 (없으면 빈 문자열)"
+}}
+
+### photo_content (사진+본문)
+용도: 사진 1장과 본문 텍스트. 하나의 핵심 정보·팁·단계를 설명할 때.
+위치: 중간 카드 (첫 번째·마지막 제외)
+{{
+  "index": N, "type": "photo_content",
+  "tag": "소카테고리 태그 (8자 이내)",
+  "title": "소제목 (10~18자)",
+  "accent": "title 안의 강조 단어",
+  "body_text": "본문 ({body_lo}~{body_hi}자, \\\\n으로 줄바꿈 활용)",
+  "source": "출처 (없으면 빈 문자열)"
+}}
+
+### photo_dual (사진 2장+인사이트)
+용도: 사진 2장 나란히 배치. 전후 비교, 두 사례 대조, 원인·결과 구조 설명에 적합.
+위치: 중간 카드 (첫 번째·마지막 제외)
+{{
+  "index": N, "type": "photo_dual",
+  "tag": "소카테고리 태그 (8자 이내)",
+  "title": "소제목 (10~18자)",
+  "accent": "title 안의 강조 단어",
+  "insight_emoji": "이모지 하나 (예: 💡 📌 ✅ 🔥)",
+  "insight_label": "인사이트 레이블 (6~12자)",
+  "body_text": "본문 ({body_lo}~{body_hi}자, 두 사진을 연결하는 내용)",
+  "source": "출처 (없으면 빈 문자열)"
+}}
+
+### photo_mixed (혼합 레이아웃)
+용도: 큰 사진 1장+작은 사진 1장 혼합. 임팩트 있는 포인트 하나를 시각적으로 강조.
+위치: 중간 카드 (첫 번째·마지막 제외)
+{{
+  "index": N, "type": "photo_mixed",
+  "tag": "소카테고리 태그 (8자 이내)",
+  "title": "소제목 (10~18자)",
+  "accent": "title 안의 강조 단어",
+  "body_text": "설명 ({desc_lo}~{desc_hi}자)",
+  "source": "출처 (없으면 빈 문자열)"
+}}
+
+### cta (행동 유도)
+용도: 마지막 카드. 팔로우·저장 유도. 반드시 마지막에 위치.
+위치: 반드시 마지막 카드
+{{
+  "index": N, "type": "cta",
+  "tag": "FOLLOW",
+  "title": "CTA 제목 (10~18자, \\\\n 가능)",
+  "accent": "title 안의 강조 단어",
+  "subtitle": "부제목 ({sub_lo}~{sub_hi}자)",
+  "cta_text": "행동 유도 문구 (예: 팔로우 & 저장)"
+}}
+
+## 출력 JSON 형식
 {{
   "style": "style_e",
   "account": "@계정명",
-  "total": 숫자,
-  "cards": [
-    {{
-      "index": 1,
-      "type": "text_cover",
-      "tag": "카테고리 태그 (8자 이내, 예: TREND / AI활용)",
-      "top_subtitle": "우측 상단 보조 텍스트 ({sub_lo}~{sub_hi}자, 짧은 소개 문구)",
-      "highlight_label": "강조 레이블 (6~12자, 예: 지금 바로 시작!)",
-      "title": "메인 제목 (10~20자, \\\\n으로 줄바꿈, 임팩트 있게)",
-      "accent": "강조 단어 (title 안에 포함된 단어 하나)",
-      "subtitle": "부제목 ({sub_lo}~{sub_hi}자)",
-      "source": "출처 (선택, 없으면 빈 문자열)"
-    }},
-    {{
-      "index": 2,
-      "type": "photo_content",
-      "tag": "TREND",
-      "title": "소제목 (10~18자)",
-      "accent": "강조 단어",
-      "body_text": "본문 ({body_lo}~{body_hi}자, 구체적이고 읽기 쉽게, 줄바꿈 \\\\n 활용)",
-      "source": "출처 (선택)"
-    }},
-    {{
-      "index": 3,
-      "type": "photo_dual",
-      "tag": "INSIGHT",
-      "title": "소제목 (10~18자)",
-      "accent": "강조 단어",
-      "insight_emoji": "이모지 하나 (예: 💡 / 📌 / ✅)",
-      "insight_label": "인사이트 레이블 (6~12자)",
-      "body_text": "본문 ({body_lo}~{body_hi}자, 두 사진을 연결하는 내용)",
-      "source": "출처 (선택)"
-    }},
-    {{
-      "index": 4,
-      "type": "photo_mixed",
-      "tag": "POINT",
-      "title": "소제목 (10~18자)",
-      "accent": "강조 단어",
-      "body_text": "설명 ({desc_lo}~{desc_hi}자)",
-      "source": "출처 (선택)"
-    }},
-    {{
-      "index": 5,
-      "type": "photo_cover",
-      "tag": "카테고리 태그",
-      "title": "제목 (10~20자, \\\\n으로 줄바꿈)",
-      "accent": "강조 단어",
-      "subtitle": "부제목 ({sub_lo}~{sub_hi}자)",
-      "source": "출처 (선택)"
-    }},
-    {{
-      "index": 6,
-      "type": "cta",
-      "tag": "FOLLOW",
-      "title": "CTA 제목 (10~18자, \\\\n 가능)",
-      "accent": "강조 단어",
-      "subtitle": "부제목 ({sub_lo}~{sub_hi}자)",
-      "cta_text": "행동 유도 문구 (예: 팔로우 & 저장)"
-    }}
-  ]
-}}
-"""
+  "total": 카드 총 장수,
+  "cards": [ ...위 타입 중에서 골라 배열... ]
+}}"""
 
 
 def _build_schema(tl: int) -> str:
@@ -177,19 +195,66 @@ def generate_card_content(
 
     client = genai.Client(api_key=api_key)
 
-    count_instruction = (
-        f"{count}장으로 구성해줘." if count
-        else "주제의 깊이에 맞게 적절한 장수(3~8장)를 판단해서 구성해줘."
-    )
-
     context_section = ""
     if search_context:
         context_section += f"\n\n[검색된 최신 정보]\n{search_context}"
     if source_text:
         context_section += f"\n\n[사용자 제공 소스]\n{source_text}"
 
-    schema = _build_schema_e(text_length) if style == "style_e" else _build_schema(text_length)
-    prompt = f"""인스타그램 카드뉴스를 만들어줘.
+    if style == "style_e":
+        schema = _build_schema_e(text_length)
+        if count:
+            middle = count - 2
+            count_instruction = (
+                f"총 {count}장으로 구성해줘. "
+                f"첫 번째 카드는 커버(text_cover 또는 photo_cover 중 선택), "
+                f"마지막 카드는 cta, "
+                f"나머지 중간 {middle}장은 photo_content·photo_dual·photo_mixed 중에서 "
+                f"내용에 맞게 자유롭게 선택해서 기획해줘."
+            )
+        else:
+            count_instruction = (
+                "총 장수는 주제의 깊이와 전달할 내용의 양에 맞게 네가 직접 판단해줘. "
+                "첫 번째 카드는 커버(text_cover 또는 photo_cover 중 선택), "
+                "마지막 카드는 cta, "
+                "중간 카드는 photo_content·photo_dual·photo_mixed 중에서 "
+                "각 카드에서 전달할 내용을 먼저 기획하고 그에 맞는 타입을 골라줘."
+            )
+        prompt = f"""인스타그램 카드뉴스를 기획하고 제작해줘.
+
+주제: {topic}
+스타일: style_e (포토 카드뉴스)
+계정명: {account}
+{count_instruction}{context_section}
+
+## 기획 지침
+각 카드마다 "이 카드에서 무엇을 전달할지"를 먼저 결정하고, 그 내용에 가장 적합한 타입을 선택해줘.
+- 단순 정보 설명 → photo_content
+- 두 가지를 비교하거나 대조할 내용 → photo_dual
+- 하나의 포인트를 강하게 강조 → photo_mixed
+- 커버: 주제 분위기가 정보성·실용적이면 text_cover, 감성적·비주얼이면 photo_cover
+
+{schema}
+
+## 출력 규칙
+- JSON만 출력 (마크다운 코드블록 없이, 설명 텍스트 없이)
+- accent 단어는 반드시 해당 카드의 title 안에 포함된 단어
+- title 줄바꿈은 \\n 사용 (예: "절약하는\\n5가지 방법")
+- 주제에 충실하게, 본문 내용은 구체적이고 실용적으로
+- 한국어로 작성
+
+## 할루시네이션 방지 규칙
+- 확인되지 않은 수치·통계·연구 결과를 만들어 쓰지 말 것
+- 구체적 출처(기관명, 날짜, 인물명)를 근거 없이 사용하지 말 것
+- 불확실한 정보는 "~로 알려져 있다", "~하는 경우가 많다"로 완화
+- 소스/검색 결과가 있으면 그 내용에 근거, 없으면 일반적 사실만 사용"""
+    else:
+        schema = _build_schema(text_length)
+        count_instruction = (
+            f"{count}장으로 구성해줘." if count
+            else "주제의 깊이에 맞게 적절한 장수(3~8장)를 판단해서 구성해줘."
+        )
+        prompt = f"""인스타그램 카드뉴스를 만들어줘.
 
 주제: {topic}
 스타일: {style}
